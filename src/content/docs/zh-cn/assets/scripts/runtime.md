@@ -14,7 +14,7 @@ channel: stable
 
 先取合法 `timeout:`，再取项目默认，最后部署默认（通常 30 秒）。随后受部署上限约束：连接中的调用者通常 300 秒，后台、调度/watch/chat 通常 1800 秒。申请预算不能绕过上限。编辑器支持 1–86400 秒，底层解析器在截断前接受最多六位正整数。
 
-Python/TypeScript 低于共享阈值（通常 60 秒）使用预热共享进程，达到阈值使用有上限的 long-run 通道，也可配置专属进程；`stream: true` 选择有上限的流通道。显式 live 依赖强制单次执行，冻结依赖仍可使用预热池。SQL/GraphQL/viat_gql/llm 经平台客户端执行；shell 每次启动 Bash。Rust/binary 产物也有预热与单次路径；语言契约标志不代表产物进程永不复用。
+Python/TypeScript 低于共享阈值（通常 60 秒）使用预热共享进程，其中无自定义 `requirements:` 且非独占的 Python 脚本优先复用按项目隔离的通用 Python 热池（`VIAT_POOL_GENERIC_PYTHON_MAX`）；达到阈值使用有上限的 long-run 通道，也可配置专属进程；`stream: true` 选择有上限的流通道。共享池冷启动受 `VIAT_POOL_START_CONCURRENCY` 并行许可约束。显式 live 依赖强制单次执行，冻结依赖仍可使用预热池。`lua` 脚本直接在主进程内由嵌入式 Lua 5.4 VM 执行（按请求隔离，不占 worker 池，通过指令预算与钩子支持超时和取消）。SQL/GraphQL/viat_gql/llm 经平台客户端执行；shell 每次启动 Bash。Rust/binary 产物也有预热与单次路径；语言契约标志不代表产物进程永不复用。
 
 工作流只有一个总超时。每个步骤获得剩余预算，自己的脚本头不会重置它。通道按**声明的工作流总预算**选定，不按剩余秒数切换。资源 I/O 和重试共用这只时钟。
 

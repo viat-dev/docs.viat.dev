@@ -8,12 +8,12 @@ channel: stable
 
 # Script directives
 
-A directive is a whole comment line, not an attribute on `main`. Use `#` for `python`, `shell`, `graphql`, `viat_gql`, `llm` and the `binary` YAML manifest; `--` for `sql`; `//` for `typescript` and `rust`. The wrong marker, an inline trailing explanation, or a malformed value can make a directive invisible. The parser scans source lines; keep directives together at the beginning for review.
+A directive is a whole comment line, not an attribute on `main`. Use `#` for `python`, `shell`, `graphql`, `viat_gql`, `llm` and the `binary` YAML manifest; `--` for `sql` and `lua`; `//` for `typescript` and `rust`. The wrong marker, an inline trailing explanation, or a malformed value can make a directive invisible. The parser scans source lines; keep directives together at the beginning for review.
 
 | Exact spelling after the marker | Type, default and validation | Applies to |
 | --- | --- | --- |
-| `@resource db` | Repeatable asset reference, default none. One segment is `[A-Za-z_][A-Za-z0-9_-]{0,63}`; `/` joins segments. Duplicate identical refs are removed. | All nine languages. SQL, GraphQL, viat_gql and llm require exactly one resource of the correct kind. |
-| `uses: common, shared/util (live)` | Comma-separated script references; each may end in literal `(live)`. Default none. Duplicate refs merge, with live winning. | Execution imports in Python and TypeScript only. Binary rejects uses. |
+| `@resource db` | Repeatable asset reference, default none. One segment is `[A-Za-z_][A-Za-z0-9_-]{0,63}`; `/` joins segments. Duplicate identical refs are removed. | All ten languages. SQL, GraphQL, viat_gql and llm require exactly one resource of the correct kind. |
+| `uses: common, shared/util (live)` | Comma-separated script references; each may end in literal `(live)`. Default none. Duplicate refs merge, with live winning. | Execution imports in Python, TypeScript and Lua only. Binary rejects uses. |
 | `timeout: 120` | First valid positive integer of 1–6 digits; no unit suffix. Missing, zero or malformed means fallback, not unlimited. Deployment ceilings still clamp it. | Parsed for all languages; workflow steps use the workflow budget instead. |
 | `build-timeout: 300` | First valid positive integer of 1–6 digits, seconds. Default deployment dependency-build timeout, normally 300 seconds; deployment maximum normally 3600 seconds. | Python/TypeScript dependency-environment builds; not a Rust compile-time setting. |
 | `requirements: package==1.2.3` | Inline comma-separated specs, or a contiguous comment block after an empty `requirements:` line. Default no extra packages. | Python pip/uv specs, TypeScript npm specs. |
@@ -23,7 +23,7 @@ A directive is a whole comment line, not an attribute on `main`. Use `#` for `py
 | `@input id:int` or `@input limit:int=20` | Schema annotation; default text is stored as a **string**. See below. | SQL (`--`) and shell (`#`) only. |
 | `deps: chrono = "=0.4.42"` | One Cargo dependency entry per line; default no extra Cargo entries. | Rust only (`//`), separate from `requirements:`. |
 
-Resource names resolve relative to the script folder first, then project root, then a unique bare-name match anywhere. Folder paths are not filesystem paths. Languages supporting identifier binding need valid import/access names. For a resource name containing `-` or `/`, Python uses `getattr(ctx.resources, "folder/name")` because its resource namespace is not subscriptable; TypeScript can use brackets.
+Resource names resolve relative to the script folder first, then project root, then a unique bare-name match anywhere. Folder paths are not filesystem paths. Languages supporting identifier binding need valid import/access names. For a resource name containing `-` or `/`, Python uses `getattr(ctx.resources, "folder/name")` because its resource namespace is not subscriptable; TypeScript and Lua can use brackets (such as `ctx.resources["folder/name"]`).
 
 ## Requirements block boundaries
 

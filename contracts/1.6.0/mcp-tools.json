@@ -21,7 +21,7 @@
       "crates/viat-mcp/src/tools/service.rs",
       "crates/viat-mcp/src/tools/workflows.rs"
     ],
-    "sha": "a193744fcbc9080ee35a7c1b5034d9aea55eedc3"
+    "sha": "81161e72f174778aa61236a45a6376f5d53a02fe"
   },
   "tools": [
     {
@@ -1670,7 +1670,7 @@
             ]
           },
           "language": {
-            "description": "Language (`python`, `typescript`, …) — required when creating;\nfixed for the script's life thereafter.",
+            "description": "Language (`python`, `typescript`, `lua`, `sql`, `shell`, `graphql`,\n`viat_gql`, `llm`, `rust`, `binary`) — required when creating; on update\nmay be supplied alongside `content` to switch a draft script's language.",
             "type": [
               "string",
               "null"

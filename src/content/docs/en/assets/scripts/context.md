@@ -8,7 +8,7 @@ channel: stable
 
 # Script context and helper APIs
 
-Python imports `ctx` from `viat`; TypeScript imports it from `"viat"`. It is bound per request, even in a reused worker. Python `main` receives keyword arguments; TypeScript `main` receives one argument object (and may receive `ctx` as its second parameter). The argument map is not `ctx.request`: path/query/body fields have already been bound by the endpoint. Do not expect arbitrary JSON body keys to appear unless its binding accepts them.
+Python imports `ctx` from `viat`; TypeScript imports it from `"viat"`; Lua receives `ctx` as a global and as the second parameter of `main(args, ctx)`. It is bound per request, even in a reused worker. Python `main` receives keyword arguments; TypeScript `main` receives one argument object (and may receive `ctx` as its second parameter); Lua `main` receives `(args, ctx)`. The argument map is not `ctx.request`: path/query/body fields have already been bound by the endpoint. Do not expect arbitrary JSON body keys to appear unless its binding accepts them.
 
 ```python
 from viat import ctx
@@ -32,7 +32,7 @@ A direct draft run with `{"name":"Ada"}` returns a body containing `hello: "Ada"
 | `.body`, `.body_base64` | Raw-body endpoint only: verbatim UTF-8 text, or base64 when not UTF-8. Otherwise null. Raw body does not populate arguments. |
 | `.files` | Multipart upload handles: `{field, filename, content_type, size, path}`. Files are not body arguments. Paths expire after the run; store a handle through a storage resource to retain it. |
 | `ctx.principal` | `user_id`, `identity`, `role`, `authorizer`, `claims`, `is_admin`. Fields can be null; do not infer authorization from missing values. No permission-string list. |
-| `ctx.resources` | Declared resources, resolved at run start; Python attribute access (`getattr(ctx.resources, "folder/name")` for non-identifiers), TypeScript object/bracket access. Config values and intentional secret reads are different from authentication credentials. |
+| `ctx.resources` | Declared resources, resolved at run start; Python attribute access (`getattr(ctx.resources, "folder/name")` for non-identifiers), TypeScript and Lua object/bracket access (such as `ctx.resources["folder/name"]`). Config values and intentional secret reads are different from authentication credentials. |
 | `ctx.trigger` | WebSocket-trigger metadata `{trigger,event,route,message_id,connection_id}` or null. Not a universal trigger-history object. |
 
 The platform decides trusted proxy handling before setting `.ip`. Reading a caller-written forwarding header directly is not a replacement. Multipart and raw-body behavior require endpoint configuration; they cannot be enabled by a script header. Multipart file handles cannot be deferred to an async run.
@@ -71,4 +71,4 @@ There are **20 resource kinds** in this release, not just this table. Push `.sen
 
 `ctx.ws` exposes `connection_id/event/route/reason` for the socket event, otherwise null. Python `send(id,data)` returns whether a known connection accepted the frame; `close(id,code=1000,reason="")` returns no value; `join(id,room)`/`leave(id,room)` return booleans; `broadcast(room,data,exclude=[])` returns addressed count; `members(room)` and `connections(user_id)` return lists. TypeScript methods are async. Close code is 1000 or 4000–4999. This is platform acceptance, not client receipt.
 
-`ctx.tasks.enqueue/get/cancel` exists only in Python and TypeScript; see [Async tasks](async-tasks.md). Rust has its own SDK methods rather than a Python-shaped context; shell has environment variables and helpers; SQL, GraphQL, viat_gql and llm have no `ctx`. See each [language reference](python.md) and [runtime response handling](runtime.md).
+`ctx.tasks.enqueue/get/cancel` is available in Python, TypeScript and Lua; see [Async tasks](async-tasks.md) and [Lua scripts](lua.md). Rust has its own SDK methods rather than a Python-shaped context; shell has environment variables and helpers; SQL, GraphQL, viat_gql and llm have no `ctx`. See each [language reference](python.md) and [runtime response handling](runtime.md).

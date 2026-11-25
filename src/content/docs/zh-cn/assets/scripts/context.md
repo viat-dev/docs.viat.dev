@@ -8,7 +8,7 @@ channel: stable
 
 # 脚本上下文与辅助 API
 
-Python 从 `viat` 导入 `ctx`；TypeScript 从 `"viat"` 导入。即使进程复用，它也按请求绑定。Python `main` 接收关键字参数；TypeScript `main` 接收一个参数对象（第二参数可接收 `ctx`）。参数映射不是 `ctx.request`：路径、查询和正文已经由端点绑定。除非端点的绑定接受，不要假定任意 JSON 正文键都会成为参数。
+Python 从 `viat` 导入 `ctx`；TypeScript 从 `"viat"` 导入；Lua 通过全局 `ctx` 与 `main(args, ctx)` 第二参数获取。即使进程复用，它也按请求绑定。Python `main` 接收关键字参数；TypeScript `main` 接收一个参数对象（第二参数可接收 `ctx`）；Lua `main` 接收 `(args, ctx)`。参数映射不是 `ctx.request`：路径、查询和正文已经由端点绑定。除非端点的绑定接受，不要假定任意 JSON 正文键都会成为参数。
 
 ```python
 from viat import ctx
@@ -32,7 +32,7 @@ def main(name: str = "world"):
 | `.body`、`.body_base64` | 仅 raw-body 端点：原始 UTF-8 文本，非 UTF-8 时为 base64。其他情况为 null。原始正文不生成参数。 |
 | `.files` | multipart 上传句柄 `{field, filename, content_type, size, path}`。文件不是正文参数。路径执行后失效，要保留请交给 storage 资源存储。 |
 | `ctx.principal` | `user_id`、`identity`、`role`、`authorizer`、`claims`、`is_admin`。字段可为 null；不能以缺失值推断权限。没有权限字符串列表。 |
-| `ctx.resources` | 执行开始时解析的已声明资源；Python 使用属性（非标识符名用 `getattr(ctx.resources, "folder/name")`），TypeScript 使用对象/下标访问。Config 数据、主动读取的 secret 与认证凭证不是同一概念。 |
+| `ctx.resources` | 执行开始时解析的已声明资源；Python 使用属性（非标识符名用 `getattr(ctx.resources, "folder/name")`），TypeScript 与 Lua 使用对象/下标访问（如 `ctx.resources["folder/name"]`）。Config 数据、主动读取的 secret 与认证凭证不是同一概念。 |
 | `ctx.trigger` | WebSocket trigger 元数据 `{trigger,event,route,message_id,connection_id}`，或 null。不是通用触发历史。 |
 
 平台在写入 `.ip` 前已按可信代理规则处理；直接读取调用方提供的转发头不能替代它。Multipart 与 raw-body 必须配置在端点上，脚本头无法启用。Multipart 文件句柄不能延后交给异步执行。
@@ -71,4 +71,4 @@ Python `ctx.progress(percent=50, message="halfway")`；TypeScript `ctx.progress(
 
 `ctx.ws` 为套接字事件提供 `connection_id/event/route/reason`，其他执行为 null。Python 的 `send(id,data)` 返回已知连接是否接受该帧；`close(id,code=1000,reason="")` 无返回值；`join(id,room)`/`leave(id,room)` 返回布尔值；`broadcast(room,data,exclude=[])` 返回寻址数；`members(room)`、`connections(user_id)` 返回列表。TypeScript 方法异步。关闭码为 1000 或 4000–4999。接受不等于客户端收到。
 
-`ctx.tasks.enqueue/get/cancel` 只在 Python、TypeScript 可用，见[异步任务](async-tasks.md)。Rust 使用自己的 SDK；shell 使用环境变量和辅助函数；SQL、GraphQL、viat_gql、llm 没有 `ctx`。参见[语言参考](python.md)与[运行时响应处理](runtime.md)。
+`ctx.tasks.enqueue/get/cancel` 在 Python、TypeScript 和 Lua 可用，见[异步任务](async-tasks.md)与 [Lua 脚本](lua.md)。Rust 使用自己的 SDK；shell 使用环境变量和辅助函数；SQL、GraphQL、viat_gql、llm 没有 `ctx`。参见[语言参考](python.md)与[运行时响应处理](runtime.md)。

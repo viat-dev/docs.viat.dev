@@ -1,5 +1,5 @@
 {
-  "count": 9,
+  "count": 10,
   "languages": [
     {
       "binds_refs_as_identifiers": false,
@@ -24,6 +24,14 @@
       "runs_from_artifact": false,
       "runs_in_worker_pool": false,
       "supports_uses_imports": false
+    },
+    {
+      "binds_refs_as_identifiers": true,
+      "compiles_to_artifact": false,
+      "name": "lua",
+      "runs_from_artifact": false,
+      "runs_in_worker_pool": false,
+      "supports_uses_imports": true
     },
     {
       "binds_refs_as_identifiers": true,
@@ -81,6 +89,6 @@
       "crates/viat-core/src/doc_contracts.rs",
       "crates/viat-core/src/types/script.rs"
     ],
-    "sha": "a193744fcbc9080ee35a7c1b5034d9aea55eedc3"
+    "sha": "81161e72f174778aa61236a45a6376f5d53a02fe"
   }
 }

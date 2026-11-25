@@ -18,7 +18,9 @@ and idempotency — coordinate before raising parallelism.
 
 | Component | Default/constraint | Budget meaning |
 | --- | --- | --- |
-| Shared warm pool | 16 slots, queue 32, wait 5 s | Short-task Python/TypeScript processes and imports; dedicated slots add **on top**. |
+| Shared warm pool | 16 slots, 4 parallel starts, queue 32, wait 5 s | Short-task Python/TypeScript processes and imports; dedicated slots add **on top**. |
+| Generic Python pool | Default 8 slots, recycled every 1000 runs | Partitioned by `project_id` for non-dedicated Python scripts without custom `requirements:`, reducing shared-pool cold starts. |
+| Embedded Lua | In-process, 32 MiB / 50M insns per run | Zero subprocesses and zero warm-pool slots; suited for lightweight resource-orchestration endpoints and frequent schedules. |
 | Long-run lane | 8 concurrent, sync wait 5 s | One-shot processes can hold memory for minutes; durable queues wait instead of rejecting. |
 | Streaming lane | 8 concurrent, wait 30 s | Long-lived connection/process occupancy; slow consumers/proxy buffers pin resources. |
 | Async in-flight | 128 per process | An admission limit, **not** "128 guaranteed CPUs". |

@@ -45,7 +45,7 @@ export async function main(args: { name: string }): Promise<{ hello: string }> {
 }
 ```
 
-Use the asset reference, without `.py`/`.ts`, in `uses:`. Resolution is relative-first, then root, then unique bare name. The resolver walks transitive dependencies; missing modules, incompatible languages, cycles and ambiguous names are errors, not an arbitrary import choice. The runtime creates sibling files under the imported bare names; avoid two distinct dependency paths that need the same import name. Resources declared by dependencies are resolved relative to each dependency’s own folder.
+Use the asset reference, without `.py`/`.ts`/`.lua`, in `uses:`. Lua also supports `-- uses: common` and loads same-language module scripts via `local common = require("common")` (with no third-party `requirements:`). Resolution is relative-first, then root, then unique bare name. The resolver walks transitive dependencies; missing modules, incompatible languages, cycles and ambiguous names are errors, not an arbitrary import choice. The runtime creates sibling files under the imported bare names (or registers in-memory modules for Lua); avoid two distinct dependency paths that need the same import name. Resources declared by dependencies are resolved relative to each dependency’s own folder.
 
 ## Exactly what publication freezes
 

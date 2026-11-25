@@ -8,12 +8,12 @@ channel: stable
 
 # 脚本指令
 
-指令必须独占一行注释，不是 `main` 上的属性。`python`、`shell`、`graphql`、`viat_gql`、`llm` 和 `binary` 的 YAML 清单使用 `#`；`sql` 使用 `--`；`typescript`、`rust` 使用 `//`。错误的注释符、值后追加解释或不合法的值可能让指令被忽略。解析器扫描源代码各行；建议集中写在开头，便于审核。
+指令必须独占一行注释，不是 `main` 上的属性。`python`、`shell`、`graphql`、`viat_gql`、`llm` 和 `binary` 的 YAML 清单使用 `#`；`sql`、`lua` 使用 `--`；`typescript`、`rust` 使用 `//`。错误的注释符、值后追加解释或不合法的值可能让指令被忽略。解析器扫描源代码各行；建议集中写在开头，便于审核。
 
 | 注释符后的精确内容 | 类型、默认值和校验 | 适用范围 |
 | --- | --- | --- |
-| `@resource db` | 可重复的资源引用，默认无。每段为 `[A-Za-z_][A-Za-z0-9_-]{0,63}`，用 `/` 连接。相同引用去重。 | 九种语言均支持。SQL、GraphQL、viat_gql、llm 必须恰好声明一个正确类型的资源。 |
-| `uses: common, shared/util (live)` | 逗号分隔脚本引用；每项可追加字面标记 `(live)`。默认无。重复时 live 优先。 | 只有 Python、TypeScript 在运行时导入。Binary 拒绝 uses。 |
+| `@resource db` | 可重复的资源引用，默认无。每段为 `[A-Za-z_][A-Za-z0-9_-]{0,63}`，用 `/` 连接。相同引用去重。 | 十种语言均支持。SQL、GraphQL、viat_gql、llm 必须恰好声明一个正确类型的资源。 |
+| `uses: common, shared/util (live)` | 逗号分隔脚本引用；每项可追加字面标记 `(live)`。默认无。重复时 live 优先。 | 只有 Python、TypeScript、Lua 在运行时导入。Binary 拒绝 uses。 |
 | `timeout: 120` | 首个合法的 1–6 位正整数，单位秒，不带单位后缀。缺失、零或不合法时回退，不代表无限制。仍受部署上限约束。 | 所有语言均可解析；工作流步骤使用工作流预算。 |
 | `build-timeout: 300` | 首个合法的 1–6 位正整数秒数。默认部署依赖构建超时，通常 300 秒；部署最大值通常 3600 秒。 | Python/TypeScript 依赖环境构建，不是 Rust 编译超时。 |
 | `requirements: package==1.2.3` | 行内逗号分隔，或空 `requirements:` 后连续的注释块。默认无额外包。 | Python 的 pip/uv 规格、TypeScript 的 npm 规格。 |
@@ -23,7 +23,7 @@ channel: stable
 | `@input id:int` 或 `@input limit:int=20` | Schema 注解；默认值以**字符串**保存。见下文。 | 仅 SQL（`--`）和 shell（`#`）。 |
 | `deps: chrono = "=0.4.42"` | 每行一个 Cargo 依赖条目，默认无额外条目。 | 仅 Rust（`//`），与 `requirements:` 不同。 |
 
-资源先在脚本所在文件夹查找，再查项目根，最后仅在全项目同名资源唯一时按裸名命中。文件夹引用不是文件系统路径。支持标识符绑定的语言仍需合法的导入名。包含 `-` 或 `/` 的资源名，Python 使用 `getattr(ctx.resources, "folder/name")`，因为资源 namespace 不支持下标；TypeScript 可用下标。
+资源先在脚本所在文件夹查找，再查项目根，最后仅在全项目同名资源唯一时按裸名命中。文件夹引用不是文件系统路径。支持标识符绑定的语言仍需合法的导入名。包含 `-` 或 `/` 的资源名，Python 使用 `getattr(ctx.resources, "folder/name")`，因为资源 namespace 不支持下标；TypeScript 和 Lua 可用下标（如 `ctx.resources["folder/name"]`）。
 
 ## requirements 块的边界
 

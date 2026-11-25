@@ -37,7 +37,10 @@ milliseconds; execution/lane deadlines are usually seconds**.
 
 | Variable | Type; binary default | Range, scope and override |
 | --- | --- | --- |
-| `VIAT_POOL_SHARED_MAX` | usize; `16` workers | S. Shared warm workers; parsing accepts 0, operations should keep ≥1. Dedicated/one-shot lanes are not counted here. |
+| `VIAT_POOL_SHARED_MAX` | usize; `16` workers | S. Shared warm workers; parsing accepts 0, operations should keep ≥1. Dedicated/one-shot/generic-Python lanes are not counted here. |
+| `VIAT_POOL_START_CONCURRENCY` | usize; `4` starts | S. Concurrency limit for independent shared-pool cold starts (positive; 0/invalid falls back), allowing different scripts to cold-start in parallel instead of serializing globally. |
+| `VIAT_POOL_GENERIC_PYTHON_MAX` | usize; `8` workers | S. Max warm workers for the project-partitioned generic dependency-free Python pool; `0` disables the generic pool and falls back to the regular shared pool. Non-dedicated Python scripts without custom `requirements:` reuse this pool first. |
+| `VIAT_POOL_GENERIC_PYTHON_MAX_REQUESTS` | u64; `1000` requests | S. Max requests served by one generic Python worker before recycling (≥1), bounding long-lived interpreter RSS drift. |
 | `VIAT_POOL_QUEUE_DEPTH` | usize; `32` requests | S. Shared-pool wait queue; accepts 0. Distinct from the durable async queue. |
 | `VIAT_POOL_QUEUE_WAIT_MS` | u64; `5000` ms | S. Pool wait deadline; accepts 0 (no grace). |
 | `VIAT_POOL_READY_TIMEOUT_MS` | u64; `10000` ms | S. Request-path wait for worker READY — **not** a script execution budget; accepts 0, though normal cold starts then cannot work. |
@@ -81,6 +84,14 @@ milliseconds; execution/lane deadlines are usually seconds**.
 | `VIAT_RUST_S3_SESSION_TOKEN` | string; unset | D. Session token for temporary credentials; maintain its lifetime with your deployment credentials. |
 | `VIAT_RUST_S3_PATH_STYLE` | boolean; off | D. Strict `1`/`true` uses path-style URLs for some S3-compatible stores. |
 | `VIAT_RUST_S3_GC` | boolean; off | D. Strict `1`/`true` enables shared-artifact garbage collection after publishing. **Unsafe under mixed architectures/toolchains or rolling upgrades**; keep off unless the live set is provably complete. |
+
+## Embedded Lua runtime
+
+| Variable | Type; binary default | Range, scope and override |
+| --- | --- | --- |
+| `VIAT_LUA_AUTHORING` | boolean; on | D. Trimmed case-insensitive `0/false/off/no/disabled` forbids Lua create/update/language-switch (400 bad_request); already-published Lua snapshots keep running. |
+| `VIAT_LUA_MEMORY_LIMIT_MB` | usize; `32` MiB | D. Hard per-execution Lua VM memory limit; at least `1`, 0/invalid falls back to `32`. |
+| `VIAT_LUA_MAX_INSTRUCTIONS` | u64; `50000000` insns | D. Per-execution Lua instruction budget; at least `10000`, below floor or invalid falls back to `50000000`, paired with wall-clock timeout and cancellation hooks. |
 
 ## A suggested tuning procedure
 

@@ -36,7 +36,10 @@ channel: stable
 
 | 变量 | 类型;二进制默认值 | 范围、作用域与覆盖 |
 | --- | --- | --- |
-| `VIAT_POOL_SHARED_MAX` | usize; `16` 个 worker | S。共享热 worker 数;解析接受 0,运维应至少为 1。独占/一次性通道不在此数内。 |
+| `VIAT_POOL_SHARED_MAX` | usize; `16` 个 worker | S。共享热 worker 数;解析接受 0,运维应至少为 1。独占/一次性/通用 Python 通道不在此数内。 |
+| `VIAT_POOL_START_CONCURRENCY` | usize; `4` 个并发 | S。共享池冷启动并发许可上限(正数;0/非法回退默认),允许不同脚本并行冷启动而非全局串行排队。 |
+| `VIAT_POOL_GENERIC_PYTHON_MAX` | usize; `8` 个 worker | S。按 `project_id` 隔离的通用无依赖 Python 热池上限;`0` 关闭通用池并回退到普通共享池。无自定义 `requirements:` 且非独占的 Python 脚本优先复用该池。 |
+| `VIAT_POOL_GENERIC_PYTHON_MAX_REQUESTS` | u64; `1000` 次请求 | S。单个通用 Python worker 回收前最多服务的请求数(≥1),防止长期常驻进程的内存缓慢增长。 |
 | `VIAT_POOL_QUEUE_DEPTH` | usize; `32` 个请求 | S。共享池等待队列;接受 0。不同于持久异步队列。 |
 | `VIAT_POOL_QUEUE_WAIT_MS` | u64; `5000` 毫秒 | S。池等待期限;接受 0(即不留等待宽限)。 |
 | `VIAT_POOL_READY_TIMEOUT_MS` | u64; `10000` 毫秒 | S。请求路径等待 worker READY 的期限,**不是**脚本执行预算;接受 0,但正常冷启动无法工作。 |
@@ -80,6 +83,14 @@ channel: stable
 | `VIAT_RUST_S3_SESSION_TOKEN` | string; 未设置 | D。临时凭据会话令牌;有效期随部署凭据维护。 |
 | `VIAT_RUST_S3_PATH_STYLE` | boolean; 关闭 | D。严格 `1`/`true` 用 path-style URL,适用于部分兼容存储。 |
 | `VIAT_RUST_S3_GC` | boolean; 关闭 | D。严格 `1`/`true` 开启发布后的共享产物回收。**混合架构/工具链或滚动升级时不安全**;不能证明 live-set 完整就保持关闭。 |
+
+## 嵌入式 Lua 运行时
+
+| 变量 | 类型;二进制默认值 | 范围、作用域与覆盖 |
+| --- | --- | --- |
+| `VIAT_LUA_AUTHORING` | boolean; 开启 | D。去空白且忽略大小写的 `0/false/off/no/disabled` 禁止 Lua 脚本创建、更新或语言切换(400 bad_request);已发布的 Lua 快照仍可运行。 |
+| `VIAT_LUA_MEMORY_LIMIT_MB` | usize; `32` MiB | D。单次 Lua VM 内存硬上限;至少 `1`,0/非法回退默认 `32`。 |
+| `VIAT_LUA_MAX_INSTRUCTIONS` | u64; `50000000` 条 | D。单次 Lua 执行指令预算上限;至少 `10000`,低于下限或非法回退默认 `50000000`,配合超时与取消钩子中止死循环。 |
 
 ## 建议的调参流程
 

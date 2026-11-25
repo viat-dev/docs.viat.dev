@@ -19,7 +19,7 @@ test('checked-in contract inputs retain exact digests and canonical inventories'
   const manifest = JSON.parse(await readFile(path.join(ROOT, 'contracts/manifest.json'), 'utf8'));
   const contracts = await readPinnedContracts(ROOT, manifest);
   assert.equal(contracts['resources.json'].count, 20);
-  assert.equal(contracts['languages.json'].count, 9);
+  assert.equal(contracts['languages.json'].count, 10);
   assert.equal(contracts['cli.json'].leaf_count, 144);
   assert.equal(contracts['mcp-tools.json'].count, 46);
   const paths = contracts['cli.json'].commands.map((c) => c.path.join(' '));
