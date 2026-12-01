@@ -8,7 +8,7 @@ channel: stable
 
 # 工作流 YAML 参考
 
-工作流是 Viat 解释的 YAML，不是脚本语言，也不是持久作业引擎。原生步骤仅七类：[script](steps/script.md)、[if](steps/if.md)、[parallel](steps/parallel.md)、[for_each](steps/for_each.md)、[while](steps/while.md)、[until](steps/until.md)、[workflow](steps/workflow.md)。变体由**对应键是否存在**决定，不使用 `type:` 判别。每条必须恰好有一个变体键。没有原生 approval、wait-event、持久检查点或 external-job 步骤。
+工作流是 Viat 解释的 YAML 编排定义，支持基于步骤检查点的确定性重放（Deterministic Replay）与异步回调挂起/恢复。原生步骤共九类：[script](steps/script.md)、[if](steps/if.md)、[parallel](steps/parallel.md)、[for_each](steps/for_each.md)、[while](steps/while.md)、[until](steps/until.md)、[workflow](steps/workflow.md)、[wait_callback](steps/wait_callback.md)、[wait_input](steps/wait_input.md)。变体由**对应键是否存在**决定，不使用 `type:` 判别。每条必须恰好有一个变体键。
 
 ## 根语法
 
@@ -20,6 +20,9 @@ channel: stable
 | `timeout` | 可选无符号秒数，正值选择总预算；缺失/零/不可用在准入时回退到项目/部署默认，并受部署上限约束。不是每步独立超时。 |
 | `max_concurrent` | 可选正 u32 后台执行限制，默认无目标限制。零/错误值不是“暂停”。 |
 | `concurrency_key` | 可选共享预算名 `[A-Za-z_][A-Za-z0-9_-]{0,63}`，仅有 max_concurrent 才有效；缺失使用工作流身份。 |
+| `priority` | 可选整数 `-100..=100`，默认 `0`；同 `concurrency_key` 下高优先级先出队。可被请求头 `X-Viat-Priority` 或 `ctx.tasks.enqueue(..., priority=...)` 覆盖。 |
+| `on_interrupt` | 可选 `fail`（默认）或 `requeue`；设为 `requeue` 时，节点宕机或停机中断的后台运行会自动指数退避重新入队。 |
+| `max_retries` | 可选整数 `0..=10`；仅在 `on_interrupt: requeue` 时生效，省略默认 `3`。 |
 
 引擎不把输入元数据当作完整运行时 JSON Schema 校验。映射内 `default` 在第一步前显式填入**缺失**键，不覆盖调用者已传的 null。`default: null` 让引用得到 null，而不是 missing-path。会检查声明名与引用，但不能只靠 `{type: integer}` 拒绝字符串。严格校验应放脚本或端点参数绑定。工作流不会自动获得脚本 main 的提取 Schema。
 

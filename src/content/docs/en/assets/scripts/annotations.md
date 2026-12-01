@@ -20,6 +20,9 @@ A directive is a whole comment line, not an attribute on `main`. Use `#` for `py
 | `stream: true` | Case-insensitive `true` enables; absent, `false` or malformed is false. | Python/TypeScript streaming-lane declaration, not an instruction to stream an ordinary return value. |
 | `max_concurrent: 2` | First valid integer `1..99999`; absent/zero/invalid means no target queue limit. | All languages, eligible background runs only. |
 | `concurrency_key: report-builds` | One segment `[A-Za-z_][A-Za-z0-9_-]{0,63}`; absent uses the asset identity. No effect without `max_concurrent`. | All languages; shares a project-local background budget with other scripts/workflows naming that key. |
+| `priority: 50` | Integer `-100..=100`, default `0`; higher priority dequeues ahead under the same `concurrency_key`. Overridable via `X-Viat-Priority` or `ctx.tasks.enqueue(..., priority=...)`. | All languages, queued background runs only. |
+| `on_interrupt: requeue` | Case-insensitive `fail` (default) or `requeue`; when `requeue`, runs interrupted by instance crash/restart are automatically re-enqueued with exponential backoff. | All languages, queued background runs only. |
+| `max_retries: 3` | Integer `0..=10`; applies only with `on_interrupt: requeue`, defaulting to `3` when omitted. | All languages, paired with `on_interrupt: requeue`. |
 | `@input id:int` or `@input limit:int=20` | Schema annotation; default text is stored as a **string**. See below. | SQL (`--`) and shell (`#`) only. |
 | `deps: chrono = "=0.4.42"` | One Cargo dependency entry per line; default no extra Cargo entries. | Rust only (`//`), separate from `requirements:`. |
 

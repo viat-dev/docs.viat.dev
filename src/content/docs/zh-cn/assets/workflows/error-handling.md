@@ -8,7 +8,7 @@ channel: stable
 
 # 工作流错误与重试
 
-只有 **script 步骤**拥有 `retry`、`on_error`，它们不是 if/parallel/循环/workflow 包装通用字段。不能添加 `type: retry` 或独立 catch 变体。默认只尝试一次然后失败。Args 表达式在脚本尝试循环前求值，重试不能修复该阶段错误。
+**script**、[wait_callback](steps/wait_callback.md) 与 [wait_input](steps/wait_input.md) 步骤支持 `retry` 与 `on_error`；它们不是 `if`/`parallel`/循环/`workflow` 包装的通用字段。不能添加 `type: retry` 或独立 catch 变体。默认只尝试一次然后失败。Args 表达式在尝试循环前求值，重试不能修复该阶段错误。对于回调步骤，超时（`callback_timeout` / `callback_heartbeat_timeout`）、外部失败（`/fail`）与人工驳回（`human_rejected`）在唤醒重放时都会交由该步骤的 `on_error` 策略处理；手动调用 `POST /projects/{slug}/async-runs/{id}/resume` 则会清除失败检查点以重新执行该步骤。
 
 ## 重试配置
 

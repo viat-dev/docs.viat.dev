@@ -8,11 +8,11 @@ channel: stable
 
 # Async tasks from scripts
 
-`ctx.tasks` is a Python/TypeScript API only. It creates ordinary project run-queue jobs, not a new workflow step, recurring schedule or external job adapter. Use only in a project where the parent run and target are authorized. No task is created by the examples until you explicitly run them against an instance.
+`ctx.tasks` is available in Python, TypeScript and Lua. It creates ordinary project run-queue jobs, not a new workflow step, recurring schedule or external job adapter. Use only in a project where the parent run and target are authorized. No task is created by the examples until you explicitly run them against an instance.
 
 ## Input and output
 
-Python signature: `ctx.tasks.enqueue(script=None, workflow=None, endpoint=None, args=None, delay=None, run_at=None, immediate=False)`. TypeScript: `await ctx.tasks.enqueue({script?, workflow?, endpoint?, args?, delay?, run_at?, immediate?})`.
+Python signature: `ctx.tasks.enqueue(script=None, workflow=None, endpoint=None, args=None, delay=None, run_at=None, immediate=False, priority=None)`. TypeScript: `await ctx.tasks.enqueue({script?, workflow?, endpoint?, args?, delay?, run_at?, immediate?, priority?})`.
 
 | Field | Contract |
 | --- | --- |
@@ -21,6 +21,7 @@ Python signature: `ctx.tasks.enqueue(script=None, workflow=None, endpoint=None, 
 | `delay` | Seconds; Python also accepts `timedelta`. Mutually exclusive with `run_at`. |
 | `run_at` | RFC 3339 timestamp; Python accepts timezone-aware `datetime`, TypeScript `Date`. At most 30 days ahead; neither scheduling field means as soon as admitted. |
 | `immediate` | Boolean, default false. False defers persistence until the parent run finishes successfully; true writes at this call. |
+| `priority` | Optional integer `-100..=100`; overrides the target script/workflow default priority (`0`) so higher-priority runs dequeue first under the same concurrency key. |
 
 The handle is `{run_id, status:"queued", scheduled_for?, deferred, target_kind, target_ref}`. `get(run_id)` returns a run of this project or null/None: status, output, error_kind/error_message, http_status, progress, timestamps and parent_request_id. A deferred handle may not yet have a row. `cancel(run_id)` returns `{cancelled,status,reason?,detail?}`; a deferred not-yet-written task can be retracted, a queued row removed, and a running job signalled when cancellable. Reasons include `already_finished`, `not_cancellable`, `owner_unreachable`.
 

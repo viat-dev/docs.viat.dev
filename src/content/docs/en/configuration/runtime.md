@@ -32,6 +32,8 @@ milliseconds; execution/lane deadlines are usually seconds**.
 | `VIAT_TASK_MAX_DEPTH` | u16; `100` hops | D. Positive; recursion cap for task.call/task.delay — does not limit same-level siblings. |
 | `VIAT_QUEUE_ACK_DEADLINE_SECS` | i64; `1500` s | D. Positive; the RabbitMQ acknowledgement budget. **The default async ceiling of 1800 exceeds it**: reconcile the budgets or deliberately accept the trigger's `ack_deadline_override` risk. |
 | `VIAT_SHUTDOWN_GRACE_SECS` | u64; `10` s | D (at shutdown). Accepts 0; governs graceful draining and **never** persists running scripts as checkpoints. Container stop deadlines must exceed it. |
+| `VIAT_WORKER_KILL_GRACE_SECS` | u64; `2` s | D. Graceful window between `SIGTERM` and `SIGKILL` when stopping an isolated worker process group (PGID) on cancel or timeout; clamped to `0..=60` s. |
+| `VIAT_MAX_CALLBACK_TIMEOUT_SECS` | u64; `604800` s (7 days) | D. Positive; deployment ceiling for workflow `wait_callback` and `wait_input` step `timeout` and `heartbeat_timeout` declarations. |
 
 ## Worker pools and dependency environments
 

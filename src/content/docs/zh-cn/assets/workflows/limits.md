@@ -8,7 +8,7 @@ channel: stable
 
 # 工作流限制与快照
 
-工作流编排有界的进程内执行，不持久化指令位置，也不在重启后恢复进行中的步骤。数据库队列不等于持久工作流检查点引擎。
+异步工作流在执行期间会**实时持久化步骤进度**（`execution_logs.state = 'in_progress'`）并按步骤写入原始输出检查点（`workflow_step_checkpoints`，单步上限 **2 MiB**），支持失败/取消后的手动恢复（`POST /projects/{slug}/async-runs/{id}/resume`）以及 [wait_callback](steps/wait_callback.md) / [wait_input](steps/wait_input.md) 的跨重启挂起与确定性重放（Deterministic Replay）。引擎不序列化语言协程栈：重放时已完成步骤直接读取检查点输出，从首个未完成步骤继续执行。
 
 ## 限制与不同并发控制
 
@@ -35,11 +35,11 @@ channel: stable
 
 根 max_concurrent/concurrency_key 用于符合条件的后台端点/tasks，不限制同步请求或普通测试/调度准入。缺 key 使用 `workflow:<folder/name>`，显式 key 与项目内脚本/工作流共享预算。相同 key 不会把不一致 limit 自动融合成新值，每次接受保留自身声明。非法/零限制可被忽略并在发布警告，不是禁用开关。
 
-等待行保留冻结目标、输入、身份，可跨重启。不会保存 Authorization 凭证，caller_token 之后无法借用。仍有队列深度和通道上限。实例死亡时已运行的执行标记 `interrupted`，**不会**从最后完成步骤恢复/重试。外部效果、幂等与补偿仍由应用负责。
+等待行保留冻结目标、输入、身份，可跨重启。不会保存 Authorization 凭证，caller_token 之后无法借用。仍有队列深度和通道上限。节点宕机时，默认（`on_interrupt: fail`）将运行中任务标记为 `failed`（`error_kind = interrupted`）；若声明了 `on_interrupt: requeue`（配合 `max_retries`，默认 3，上限 10），清道夫会按指数退避自动重新入队，且工作流恢复时会复用已有步骤检查点。对已失败或已取消的工作流，也可通过 `POST /projects/{slug}/async-runs/{id}/resume`（可选 `{"from_step": "..."}` 清除指定步骤及后续检查点）手动断点续跑。外部效果、幂等与补偿仍由应用负责。
 
 ## 取消与并发失败
 
-引擎在条目、重试尝试、循环迭代前检查取消，优先于超时。Continue/catch 不能吞掉取消。独立进程通道可终止当前进程；共享 worker、SQL 和不支持的路径可能先完成当前步骤。1.1.0 Rust 不可取消。保证是感知边界地停止，不是普遍立即打断或回滚。
+引擎在条目、重试尝试、循环迭代前检查取消，优先于超时。Continue/catch 不能吞掉取消。所有独立子进程通道（Python/TypeScript 长任务与 live `uses:`、Shell、Rust、Binary）均在 Unix 独立进程组（PGID）内运行，取消或超时先向整个进程组发送 `SIGTERM`（宽限 `VIAT_WORKER_KILL_GRACE_SECS`，默认 2 秒），随后以 `SIGKILL` 清理残余孙进程。Lua 通过指令钩子可随时取消；共享热池与进程内 SQL/GraphQL 不可中途强杀。处于 `waiting` 状态的回调工作流取消时会原子标记为 `cancelled`，并在声明 `on_cancel` 时后台触发最长 30 秒的外部清理脚本。保证是感知边界并清理子进程组地停止，不是事务回滚。
 
 Parallel/for_each 采用 fail-fast join：一个未处理错误会丢弃兄弟执行 future。已发送请求/写入仍可能完成，部分兄弟 end 日志可能缺失。不能因无结束行就认定未发生。脚本 catch/continue 可让子失败转成功，但不存在包装级重试/catch。并发部分副作用需显式对账。
 
@@ -53,6 +53,6 @@ Parallel/for_each 采用 fail-fast join：一个未处理错误会丢弃兄弟�
 
 ## 验证与不支持项
 
-先用[概览](overview.md)无资源用例，在隔离项目加入有界并发和有意失败，检查结果顺序、每次尝试日志，编辑后比较草稿与发布调用。嵌套日志路径为 sub.inner、sub[0].inner，step_index 不是全局唯一，需结合 iteration/attempt/path。重跑是可能重复副作用的新执行，不是检查点恢复。
+先用[概览](overview.md)无资源用例，在隔离项目加入有界并发和有意失败，检查结果顺序、每次尝试日志，编辑后比较草稿与发布调用。嵌套日志路径为 sub.inner、sub[0].inner，step_index 不是全局唯一，需结合 iteration/attempt/path。重跑（rerun）是创建新执行 ID 的全量重跑，而恢复（resume）是在同一运行与同一执行日志时间线上复用检查点断点续跑。
 
-没有原生 approval、wait-event、持久 sleep/checkpoint 或 external-job 适配器。不要用无限循环伪装长等待；必要时明确设计 task/schedule 并在应用保存状态。本文只提供手工用例，没有执行真实取消/重启/副作用验证。
+不支持任意语言协程级断点序列化，也不支持在 `parallel`、`for_each`、`while`、`until` 或嵌套子工作流内放置 [wait_callback](steps/wait_callback.md) 或 [wait_input](steps/wait_input.md)。单步检查点上限为 2 MiB，大产物应写入对象存储并在步骤输出中传递 key。本文只提供手工用例，没有执行真实取消/重启/副作用验证。

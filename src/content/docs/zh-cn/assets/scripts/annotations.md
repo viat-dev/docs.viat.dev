@@ -20,6 +20,9 @@ channel: stable
 | `stream: true` | 不区分大小写的 `true` 开启；缺失、`false`、错误值均关闭。 | Python/TypeScript 的流通道声明，不会把普通返回值自动变成流。 |
 | `max_concurrent: 2` | 首个合法整数 `1..99999`；缺失、零或错误值表示没有目标队列限制。 | 所有语言，只有符合条件的后台执行生效。 |
 | `concurrency_key: report-builds` | 单段 `[A-Za-z_][A-Za-z0-9_-]{0,63}`；缺失使用资产身份。没有 `max_concurrent` 时无效。 | 所有语言；同项目脚本和工作流可共享后台并发预算。 |
+| `priority: 50` | 整数 `-100..=100`，默认 `0`；同 `concurrency_key` 下高优先级优先出队，可被 `X-Viat-Priority` 或 `ctx.tasks.enqueue` 的 `priority` 覆盖。 | 所有语言，后台队列执行生效。 |
+| `on_interrupt: requeue` | 不区分大小写的 `fail`（默认）或 `requeue`；为 `requeue` 时节点中断后自动按指数退避重新入队。 | 所有语言，后台队列执行生效。 |
+| `max_retries: 3` | 整数 `0..=10`；仅在 `on_interrupt: requeue` 时生效，省略默认 `3`。 | 所有语言，与 `on_interrupt: requeue` 配合使用。 |
 | `@input id:int` 或 `@input limit:int=20` | Schema 注解；默认值以**字符串**保存。见下文。 | 仅 SQL（`--`）和 shell（`#`）。 |
 | `deps: chrono = "=0.4.42"` | 每行一个 Cargo 依赖条目，默认无额外条目。 | 仅 Rust（`//`），与 `requirements:` 不同。 |
 

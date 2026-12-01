@@ -34,6 +34,7 @@ A direct draft run with `{"name":"Ada"}` returns a body containing `hello: "Ada"
 | `ctx.principal` | `user_id`, `identity`, `role`, `authorizer`, `claims`, `is_admin`. Fields can be null; do not infer authorization from missing values. No permission-string list. |
 | `ctx.resources` | Declared resources, resolved at run start; Python attribute access (`getattr(ctx.resources, "folder/name")` for non-identifiers), TypeScript and Lua object/bracket access (such as `ctx.resources["folder/name"]`). Config values and intentional secret reads are different from authentication credentials. |
 | `ctx.trigger` | WebSocket-trigger metadata `{trigger,event,route,message_id,connection_id}` or null. Not a universal trigger-history object. |
+| `ctx.callback` | Present only inside a workflow [wait_callback](../workflows/steps/wait_callback.md) `submit` script or [wait_input](../workflows/steps/wait_input.md) `notify` script: `{id, token, progress_url, complete_url, fail_url, respond_url?}`; null otherwise. Shell receives the same object as the `VIAT_CALLBACK` JSON environment variable. The token is automatically redacted from logs. |
 
 The platform decides trusted proxy handling before setting `.ip`. Reading a caller-written forwarding header directly is not a replacement. Multipart and raw-body behavior require endpoint configuration; they cannot be enabled by a script header. Multipart file handles cannot be deferred to an async run.
 

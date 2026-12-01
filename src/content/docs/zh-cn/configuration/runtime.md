@@ -31,6 +31,8 @@ channel: stable
 | `VIAT_TASK_MAX_DEPTH` | u16; `100` 跳 | D。正数;递归 task.call/task.delay 的跳数上限,不限制同层兄弟数量。 |
 | `VIAT_QUEUE_ACK_DEADLINE_SECS` | i64; `1500` 秒 | D。正数;RabbitMQ 确认预算。**默认异步上限 1800 大于本值**:须协调预算,或明确接受触发器 `ack_deadline_override` 的风险。 |
 | `VIAT_SHUTDOWN_GRACE_SECS` | u64; `10` 秒 | D(停机时)。接受 0;控制优雅排空,**不**把运行中脚本持久化为检查点。容器停止期限要设得更长。 |
+| `VIAT_WORKER_KILL_GRACE_SECS` | u64; `2` 秒 | D。独立进程组(PGID)取消/超时时 `SIGTERM` 到 `SIGKILL` 之间的优雅宽限,夹到 `0..=60` 秒;外接需要清理临时目录的包装脚本可适当调大。 |
+| `VIAT_MAX_CALLBACK_TIMEOUT_SECS` | u64; `604800` 秒(7 天) | D。正数;工作流 `wait_callback` 与 `wait_input` 步骤 `timeout` / `heartbeat_timeout` 的全局上限(默认 7 天)。 |
 
 ## 工作池与依赖环境
 

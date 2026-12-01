@@ -8,11 +8,11 @@ channel: stable
 
 # 脚本异步任务
 
-`ctx.tasks` 仅适用于 Python/TypeScript。它创建普通项目运行队列任务，不是新的工作流步骤、周期调度或外部作业适配器。需要父执行和目标的项目权限。示例只有在你明确连接实例执行后才会创建真实任务。
+`ctx.tasks` 适用于 Python、TypeScript 与 Lua。它创建普通项目运行队列任务，不是新的工作流步骤、周期调度或外部作业适配器。需要父执行和目标的项目权限。示例只有在你明确连接实例执行后才会创建真实任务。
 
 ## 输入与输出
 
-Python 签名：`ctx.tasks.enqueue(script=None, workflow=None, endpoint=None, args=None, delay=None, run_at=None, immediate=False)`。TypeScript：`await ctx.tasks.enqueue({script?, workflow?, endpoint?, args?, delay?, run_at?, immediate?})`。
+Python 签名：`ctx.tasks.enqueue(script=None, workflow=None, endpoint=None, args=None, delay=None, run_at=None, immediate=False, priority=None)`。TypeScript：`await ctx.tasks.enqueue({script?, workflow?, endpoint?, args?, delay?, run_at?, immediate?, priority?})`。
 
 | 字段 | 契约 |
 | --- | --- |
@@ -21,6 +21,7 @@ Python 签名：`ctx.tasks.enqueue(script=None, workflow=None, endpoint=None, ar
 | `delay` | 秒；Python 也接受 `timedelta`。与 `run_at` 互斥。 |
 | `run_at` | RFC 3339 时间戳；Python 接受带时区的 `datetime`，TypeScript 接受 `Date`。最多延后 30 天；两者都不填表示尽快准入。 |
 | `immediate` | 布尔值，默认 false。False 延后到父执行成功结束才持久化；true 在本次调用立即写入。 |
+| `priority` | 可选整数 `-100..=100`；覆盖目标脚本/工作流默认优先级（默认 `0`），同并发键下高优先级先出队。 |
 
 句柄为 `{run_id, status:"queued", scheduled_for?, deferred, target_kind, target_ref}`。`get(run_id)` 返回本项目执行或 null/None，包括 status、output、error_kind/error_message、http_status、progress、时间戳和 parent_request_id。延后句柄可能还没有数据行。`cancel(run_id)` 返回 `{cancelled,status,reason?,detail?}`：可撤销未写入任务，移除队列行，或对可取消的运行发送信号。原因包括 `already_finished`、`not_cancellable`、`owner_unreachable`。
 

@@ -8,7 +8,7 @@ channel: stable
 
 # Workflow errors and retries
 
-Only a **script step** owns `retry` and `on_error`. They are not universal fields on if/parallel/loop/workflow wrappers. Do not add `type: retry` or a catch step variant. Without configuration there is one attempt, then failure. Expression failures evaluating args occur before the script attempt loop and are not repaired by retry.
+**script**, [wait_callback](steps/wait_callback.md) and [wait_input](steps/wait_input.md) steps own `retry` and `on_error`; they are not universal fields on `if`/`parallel`/loop/`workflow` wrappers. Do not add `type: retry` or a catch step variant. Without configuration there is one attempt, then failure. Expression failures evaluating args occur before the attempt loop and are not repaired by retry. For callback steps, timeouts (`callback_timeout` / `callback_heartbeat_timeout`), external `/fail` calls and human rejections (`human_rejected`) flow into `on_error` upon replay, whereas manual `POST /projects/{slug}/async-runs/{id}/resume` clears failed checkpoints so the step executes fresh.
 
 ## Retry configuration
 

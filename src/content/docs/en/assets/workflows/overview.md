@@ -8,7 +8,7 @@ channel: stable
 
 # Workflow YAML reference
 
-A workflow is a YAML definition interpreted by Viat, not a script language or durable job engine. Seven native step variants exist: [script](steps/script.md), [if](steps/if.md), [parallel](steps/parallel.md), [for_each](steps/for_each.md), [while](steps/while.md), [until](steps/until.md), [workflow](steps/workflow.md). The variant is identified by the **presence of its key**, not a `type:` discriminator. Each entry must contain exactly one of those variant keys. There is no native approval, wait-event, durable checkpoint or external-job step.
+A workflow is a YAML orchestration definition interpreted by Viat with deterministic step-checkpoint replay and durable async callback suspend/resume. Nine native step variants exist: [script](steps/script.md), [if](steps/if.md), [parallel](steps/parallel.md), [for_each](steps/for_each.md), [while](steps/while.md), [until](steps/until.md), [workflow](steps/workflow.md), [wait_callback](steps/wait_callback.md), and [wait_input](steps/wait_input.md). The variant is identified by the **presence of its key**, not a `type:` discriminator. Each entry must contain exactly one of those variant keys.
 
 ## Root grammar
 
@@ -20,6 +20,9 @@ A workflow is a YAML definition interpreted by Viat, not a script language or du
 | `timeout` | Optional unsigned seconds. Positive values select the total budget; absent/zero/unusable falls back at admission to project/deployment default; deployment ceilings apply. Not a separate timeout per step. |
 | `max_concurrent` | Optional positive u32 background-run limit; no default target limit. Zero/invalid is not “paused.” |
 | `concurrency_key` | Optional shared budget name `[A-Za-z_][A-Za-z0-9_-]{0,63}`; meaningful only with max_concurrent; absent uses workflow identity. |
+| `priority` | Optional integer `-100..=100`, default `0`; higher priority dequeues ahead of lower priority under the same `concurrency_key`. Overridable by `X-Viat-Priority` or `ctx.tasks.enqueue(..., priority=...)`. |
+| `on_interrupt` | Optional `fail` (default) or `requeue`; when `requeue`, background runs interrupted by instance crash or restart are automatically re-enqueued with exponential backoff. |
+| `max_retries` | Optional integer `0..=10`; applies only with `on_interrupt: requeue`, defaulting to `3` when omitted. |
 
 Input metadata is not a full runtime JSON Schema validator in this engine. A mapping's `default` is explicitly applied to **missing** keys before any step; caller-supplied null is not overwritten. `default: null` allows a resolvable null rather than a missing-path error. Declared names and references are checked, but do not rely on `{type: integer}` alone to reject a string. Validate in a script or configure endpoint parameter bindings when strict validation is required. A workflow does not gain a script's extracted main schema automatically.
 

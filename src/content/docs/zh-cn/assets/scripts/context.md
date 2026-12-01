@@ -34,6 +34,7 @@ def main(name: str = "world"):
 | `ctx.principal` | `user_id`、`identity`、`role`、`authorizer`、`claims`、`is_admin`。字段可为 null；不能以缺失值推断权限。没有权限字符串列表。 |
 | `ctx.resources` | 执行开始时解析的已声明资源；Python 使用属性（非标识符名用 `getattr(ctx.resources, "folder/name")`），TypeScript 与 Lua 使用对象/下标访问（如 `ctx.resources["folder/name"]`）。Config 数据、主动读取的 secret 与认证凭证不是同一概念。 |
 | `ctx.trigger` | WebSocket trigger 元数据 `{trigger,event,route,message_id,connection_id}`，或 null。不是通用触发历史。 |
+| `ctx.callback` | 仅在工作流 [wait_callback](../workflows/steps/wait_callback.md) 的 `submit` 脚本或 [wait_input](../workflows/steps/wait_input.md) 的 `notify` 脚本中注入：`{id, token, progress_url, complete_url, fail_url, respond_url?}`，其余情况为 null。Shell 通过 `VIAT_CALLBACK` JSON 环境变量读取。令牌自动脱敏。 |
 
 平台在写入 `.ip` 前已按可信代理规则处理；直接读取调用方提供的转发头不能替代它。Multipart 与 raw-body 必须配置在端点上，脚本头无法启用。Multipart 文件句柄不能延后交给异步执行。
 

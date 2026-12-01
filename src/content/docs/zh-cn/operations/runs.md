@@ -51,6 +51,7 @@ curl --fail-with-body "$BASE/projects/$PROJECT/async-runs/$RUN_ID" \
 | `queued` | 已持久接收;可能在等 `not_before`、并发键名额、本地在途容量或执行通道 | 先查计划时间、key、`max_concurrent`、位置与节点容量,别急着调大限制 |
 | `pending` | 已接收后台运行,目标尚未执行 | 查环境、准入与开始时间;与持久 queued 不同 |
 | `running` | 已认领执行——不保证正在产生有效进度 | 检查 `started_at`、进度时间、worker/环境与外部依赖 |
+| `waiting` | 工作流已持久化步骤检查点并挂起，正等待 [wait_callback](../assets/workflows/steps/wait_callback.md) 外部回调或 [wait_input](../assets/workflows/steps/wait_input.md) 人工审批，当前不占用本机 worker | 在控制台运行详情查看等待原因、超时倒计时或直接响应人工审批；也可调用 `GET /projects/$PROJECT/callbacks?status=waiting&run_id=$RUN_ID` |
 | `succeeded` | 目标成功结束;结果只保留有限时间 | 检查 HTTP 状态、输出与副作用;业务语义仍需自行判断 |
 | `failed` | 运行时/系统/超时/中断失败 | 保留关联 ID 与错误;重放前确认外部副作用 |
 | `cancelled` | 已记录取消 | 确认终态与已提交的外部工作——**取消不等于回滚** |
@@ -70,9 +71,10 @@ curl --fail-with-body "$BASE/projects/$PROJECT/async-runs/$RUN_ID" \
 - 查询含状态、时间与进度;排队任务可含队列位置/并发信息。成功含
   `http_status` 与 `output`;失败/取消含面向调用方过滤过的错误类型/消息,
   不是完整控制台 traceback。超过保留期后,曾有效的能力令牌也可能 404。
-- 延迟:`X-Viat-Delay` 为非负整秒(0 = 不延迟);`X-Viat-Run-At` 接受未来
+- 延迟与优先级:`X-Viat-Delay` 为非负整秒(0 = 不延迟);`X-Viat-Run-At` 接受未来
   RFC3339 时间或 `X-Viat-Tz`(IANA,默认 UTC)里的下一次 `HH:MM[:SS]`。
-  两头互斥,最远 **30 天**。接收入队**不承诺**在任意负载下准点执行。
+  两头互斥,最远 **30 天**。`X-Viat-Priority` 接受 `-100..=100` 整数,覆盖资产默认
+  优先级(高优先级同键先出队)。接收入队**不承诺**在任意负载下准点执行。
 
 ## 明确批准后再取消
 
@@ -95,11 +97,27 @@ curl --fail-with-body -X POST \
 - `reason:owner_unreachable`:另一节点持有该任务但未及时确认——**不能
   证明取消或执行成败**。
 
-## 重启、重试与清理
+## 重启、恢复与清理
 
 - 优雅停机:停止认领新任务,在 `VIAT_SHUTDOWN_GRACE_SECS`(默认 10 秒)内
-  排空;未开始的持久队列行可跨重启保留。运行脚本**不保存检查点**;失活
-  实例的清理最终会使孤儿运行失败。数据库故障/心跳延迟下没有 exactly-once。
+  排空;未开始的持久队列行与处于 `waiting` 的回调工作流可跨重启保留。单脚本
+  运行**不保存检查点**,默认(`on_interrupt: fail`)在节点失活后记为 `failed`
+  (`interrupted`);声明 `on_interrupt: requeue` 与 `max_retries`(默认 3,上限 10)
+  的任务会自动指数退避重新入队。数据库故障/心跳延迟下没有 exactly-once。
+- 工作流断点恢复:失败或已取消的工作流在保留冻结负载(`resumable: true`)时,可由
+  项目 **Owner/Admin/Developer** 调用管理接口从步骤检查点续跑(可选 `from_step`
+  清除指定步骤及其后续检查点):
+
+```sh
+curl --fail-with-body -X POST \
+  "$BASE/projects/$PROJECT/async-runs/$RUN_ID/resume" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"from_step":"review_report"}'
+```
+
+- 取消处于 `waiting` 的工作流会原子取消其活跃回调;若 `wait_callback` 声明了
+  `on_cancel`,平台会在后台以 30 秒上限调用清理脚本。
 - 重试前:检查下游事务、已发消息/文件与幂等记录——**代理 504 后目标仍
   可能成功**。只在有意重试同一请求且符合端点幂等语义时复用
   `Idempotency-Key`;不能为外部服务发明 exactly-once。队列消费至少一次。

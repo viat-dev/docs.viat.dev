@@ -57,6 +57,7 @@ curl --fail-with-body "$BASE/projects/$PROJECT/async-runs/$RUN_ID" \
 | `queued` | Durably accepted; may wait for `not_before`, a concurrency-key slot, local in-flight capacity or an execution lane | Check scheduled time, key, `max_concurrent`, position and node capacity before raising limits |
 | `pending` | Accepted for background execution; target not started | Check environment, admission and start time; different from durable queued |
 | `running` | Claimed and executing — no promise of useful progress | Inspect `started_at`, progress timestamps, worker/environment and external dependencies |
+| `waiting` | Workflow persisted step checkpoints and suspended for a [wait_callback](../assets/workflows/steps/wait_callback.md) external callback or [wait_input](../assets/workflows/steps/wait_input.md) human approval, holding no local worker | Inspect wait reason, countdown or submit human input in the console run drawer, or query `GET /projects/$PROJECT/callbacks?status=waiting&run_id=$RUN_ID` |
 | `succeeded` | Target finished successfully; results retained for a limited time | Check HTTP status, output and side effects; business semantics remain yours to judge |
 | `failed` | Runtime/system/timeout/interruption failure | Keep correlated IDs and errors; confirm external side effects before replay |
 | `cancelled` | Cancellation recorded | Confirm the terminal state and committed external work — **cancelling is not rollback** |
@@ -79,11 +80,13 @@ updated just now, and absent progress does not prove a dead worker.
   `output`; failure/cancellation carries caller-facing filtered error
   types/messages, never the full console traceback. After the retention
   horizon, even a once-valid capability token can get 404.
-- Delay: `X-Viat-Delay` is non-negative integer seconds (0 = no delay);
+- Delay and priority: `X-Viat-Delay` is non-negative integer seconds (0 = no delay);
   `X-Viat-Run-At` takes a future RFC3339 time or the next `HH:MM[:SS]` in
   `X-Viat-Tz` (IANA, default UTC). The two headers are mutually exclusive,
-  up to **30 days** out. Acceptance into the queue **promises no**
-  punctual execution under arbitrary load.
+  up to **30 days** out. `X-Viat-Priority` accepts an integer in `-100..=100`
+  to override the asset's default priority (higher values dequeue first under
+  the same key). Acceptance into the queue **promises no** punctual execution
+  under arbitrary load.
 
 ## Cancel only with explicit approval
 
@@ -110,13 +113,32 @@ nothing:
   acknowledge in time — **this proves neither cancellation nor any
   execution outcome**.
 
-## Restarts, retries and cleanup
+## Restarts, resume and cleanup
 
 - Graceful shutdown stops claiming and drains within
-  `VIAT_SHUTDOWN_GRACE_SECS` (default 10 s); unstarted durable queue rows
-  survive restarts. Running scripts keep **no checkpoints**; orphan cleanup
-  eventually fails stranded runs. Under database failure/heartbeat lag there
-  is no exactly-once.
+  `VIAT_SHUTDOWN_GRACE_SECS` (default 10 s); unstarted durable queue rows and
+  `waiting` callback workflows survive restarts. Standalone scripts keep
+  **no checkpoints** and default (`on_interrupt: fail`) to `failed`
+  (`interrupted`) if their instance dies; jobs declaring
+  `on_interrupt: requeue` with `max_retries` (default 3, max 10) are
+  automatically re-enqueued with exponential backoff. Under database
+  failure/heartbeat lag there is no exactly-once.
+- Workflow checkpoint resume: a failed or cancelled workflow run with
+  `resumable: true` can be resumed from its persisted step checkpoints by a
+  project **Owner/Admin/Developer** (optionally clearing checkpoints from
+  `from_step` onward):
+
+```sh
+curl --fail-with-body -X POST \
+  "$BASE/projects/$PROJECT/async-runs/$RUN_ID/resume" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"from_step":"review_report"}'
+```
+
+- Cancelling a `waiting` workflow atomically cancels its active callback and,
+  when `wait_callback` declares `on_cancel`, runs that cleanup script
+  asynchronously with a 30-second cap.
 - Before retrying: check downstream transactions, sent messages/files and
   idempotency records — **after a proxy 504 the target may still have
   succeeded**. Reuse an `Idempotency-Key` only for deliberate retries of the
