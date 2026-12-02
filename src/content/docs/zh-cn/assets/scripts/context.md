@@ -66,7 +66,7 @@ Python `ctx.progress(percent=50, message="halfway")`；TypeScript `ctx.progress(
 
 `ctx.cache.purge("GET /reports/:id")` 返回清除结果，TS 需 await。格式为方法、恰好一个空格和不含 query/fragment 的路径；用于写入后清除端点响应缓存，不会删除业务数据。
 
-`ctx.project.users`、`.roles` 管理项目的**终端用户**，不是平台用户。需要 `ctx.principal.is_admin`，且仍受角色授予和防提权规则限制。`users.get(identity)`、`.list(...)`、`.create(identity, ...)`、`.set_password(identity, password)`、`.set_role(identity, role)`、`.set_active(identity, active)`、`.set_meta(identity, meta)` 作用于当前项目。TypeScript 复合名称使用 camelCase。用户响应不含密码。当前用户社交身份读取和元数据预配是更窄的、显式授权的同步已发布脚本操作，不是管理员绕过；工作流、任务、直接测试不可用。
+`ctx.project.users`、`.roles` 管理项目的**终端用户**，不是平台用户。需要 `ctx.principal.is_admin`（或端点 `project_users_grant`），且仍受角色授予和防提权规则限制。`users.list(q=None, role=None, limit=50, offset=0, is_active=None, meta=None)`（TS 传 `{q, role, is_active, meta, limit, offset}`，Lua 传过滤表或 `nil`）分页返回 `{items, total, limit, offset}` 并补齐 `mfa_enabled`；在 `project_users_grant` 下仅返回授权角色内的非管理员用户，查询范围外角色返回空页。其余方法包括 `users.get(identity)`、`.create(identity, ...)`、`.set_password(identity, password)`、`.set_role(identity, role)`、`.set_active(identity, active)`、`.set_meta(identity, meta)`、`.set_profile(identity, ...)`、`.delete(identity)`；TypeScript 复合名称使用 camelCase。用户响应不含密码。当前用户社交身份读取和元数据预配是更窄的、显式授权的同步已发布脚本操作，不是管理员绕过；工作流、任务、直接测试不可用。
 
 ## WebSocket 与任务
 

@@ -110,8 +110,14 @@ that project's management access even if a PAT still exists.
   `password_hash` (never both), `display_name`, `email`, `phone`, `role`,
   `meta`. Imported hashes accept Argon2 PHC or bcrypt — **no** arbitrary
   hashes; absence of credentials does not mean a usable password; `role`
-  must reference an existing project role. Lists accept `q`/`limit`/
-  `offset` and return `{items,total,limit,offset}`.
+  must reference an existing project role. Both editor
+  `GET /projects/{slug}/users` and delegated `GET /p/{slug}/_users` accept
+  `q` (substring match on identity/display_name/email/phone), `role`
+  (exact role name), `is_active` (`true`/`false`), `meta` (URL-encoded
+  JSON object matched via JSONB containment `meta @> $meta`; invalid or
+  non-object values return `400`), `limit` (default 50, capped at 500)
+  and `offset` (default 0), returning `{items,total,limit,offset}` with
+  `mfa_enabled` populated and no password hashes.
 - Editor `PATCH /projects/{slug}/users/{identity}`: omitted profile
   fields keep; explicit null clears `display_name`/`email`/`phone`;
   providing `meta` **replaces wholesale**, never deep-merges. Delegated
@@ -122,12 +128,16 @@ that project's management access even if a PAT still exists.
   `{"is_admin":true}`; user self-service password change is
   `POST /p/{slug}/auth/password`.
 - Delegated `_users` requires project-admin rights in the current project
-  user: it manages **local password** identities only (refusing
-  `jwt:`/`oidc:`/`social:`); it cannot grant the admin role; it cannot
-  delete/deactivate itself or change its own role. The endpoint's
-  `project_users_grant` can bound script-side user operations — it
-  **never** turns the caller into a platform editor. Delegated writes are
-  audited; adding `is_admin` to an ordinary login request grants nothing.
+  user: creation manages **local password** identities only (refusing
+  `jwt:`/`oidc:`/`social:`); it cannot grant an admin role; it cannot
+  delete/deactivate itself or change its own role; `GET /p/{slug}/_users`
+  is admin-only (`401` anonymous, `403` non-admin) and read-only (no
+  audit row). An endpoint's `project_users_grant` bounds script-side user
+  operations (including `ctx.project.users.list`) to non-admin users in
+  the listed roles (excluding role-level and per-user admins, other roles
+  and role-less users) — it **never** turns the caller into a platform
+  editor. Delegated writes are audited; adding `is_admin` to an ordinary
+  login request grants nothing.
 
 ## Rotation and offboarding checklist
 

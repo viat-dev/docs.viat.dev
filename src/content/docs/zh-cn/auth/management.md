@@ -96,8 +96,13 @@ Developer 能编辑端点但不能发布。移除项目成员后,即使 PAT 仍�
 - 创建 JSON:必填 `identity`;可选/null 的 `password` **或**
   `password_hash`(不能同时)、`display_name`、`email`、`phone`、`role`、
   `meta`。导入哈希支持 Argon2 PHC 或 bcrypt——**不是**任意哈希;没有凭据
-  不代表用户有可用密码;`role` 必须指向已有项目角色。列表接受
-  `q`/`limit`/`offset`,返回 `{items,total,limit,offset}`。
+  不代表用户有可用密码;`role` 必须指向已有项目角色。平台
+  `GET /projects/{slug}/users` 与委托 `GET /p/{slug}/_users` 均接受
+  `q`(模糊匹配 identity/display_name/email/phone)、`role`(角色名精确匹配)、
+  `is_active`(`true`/`false`)、`meta`(URL 编码 JSON 对象，按 JSONB 包含
+  匹配 `meta @> $meta`，非合法对象返回 `400`)、`limit`(默认 50，上限 500)、
+  `offset`(默认 0)，返回 `{items,total,limit,offset}`，每项补齐 `mfa_enabled`
+  且不含密码哈希。
 - 编辑者 `PATCH /projects/{slug}/users/{identity}`:省略资料字段保持,
   显式 `null` 清空 `display_name`/`email`/`phone`;提供 `meta` 是**整体
   替换**,不是递归合并。委托 `PUT /p/{slug}/_users/{identity}/meta`
@@ -105,11 +110,13 @@ Developer 能编辑端点但不能发布。移除项目成员后,即使 PAT 仍�
   密码替换必须且只能选 `password`/`password_hash` 之一;激活/管理员控制
   分别接受 `{"is_active":false}`/`{"is_admin":true}`;用户自助改密走
   `POST /p/{slug}/auth/password`。
-- 委托 `_users` 要求当前项目用户具有项目管理权限:只管理**本地密码**
+- 委托 `_users` 要求当前项目用户具有项目管理权限:创建只允许**本地密码**
   身份(拒绝 `jwt:`/`oidc:`/`social:`);不能授予管理员角色;不能删除/
-  停用自己或改自己的角色。端点 `project_users_grant` 可限定脚本侧用户
-  操作范围——**不会**把调用者变成平台编辑者。委托写操作记录审计;
-  登录请求里自行加 `is_admin` 不会授予权限。
+  停用自己或改自己的角色;`GET /p/{slug}/_users` 仅对项目管理员开放
+  (匿名 `401`、普通用户 `403`)，只读不写审计。端点 `project_users_grant`
+  可限定脚本侧用户操作(含 `ctx.project.users.list`)范围到所列非管理员角色
+  (排除角色级与用户级管理员、其他角色及无角色用户)——**不会**把调用者变成
+  平台编辑者。委托写操作记录审计;登录请求里自行加 `is_admin` 不会授予权限。
 
 ## 轮换与离职检查单
 
