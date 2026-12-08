@@ -1,6 +1,6 @@
 ---
 title: "Resource reference overview"
-description: "Configuration, secret boundaries and SDK use for all 20 Viat 1.1.0 resource kinds."
+description: "Configuration, secret boundaries and SDK use for all 21 Viat resource kinds."
 doc_id: resources.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,7 +9,7 @@ contract_ids: []
 
 # Resource reference overview
 
-A resource is a folder-identified project configuration asset, not an endpoint. Creating one does not provision a remote service or automatically start a trigger. This reference covers all 20 kinds in the pinned 1.1.0 contract. Every page includes complete plain/secret and nested fields, runtime rules, configuration, actual language helpers, failure recovery and cleanup. Synthetic/stub examples were not executed and are not test claims.
+A resource is a folder-identified project configuration asset, not an endpoint. Creating one does not provision a remote service or automatically start a trigger. This reference covers all 21 kinds in the pinned contract. Every page includes complete plain/secret and nested fields, runtime rules, configuration, actual language helpers, failure recovery and cleanup. Synthetic/stub examples were not executed and are not test claims.
 
 ## Kind inventory
 
@@ -19,6 +19,7 @@ A resource is a folder-identified project configuration asset, not an endpoint. 
 | [`cloud_api`](cloud_api.md) | Signed action calls for exactly two protocols: aliyun_rpc_v1 and tencent_tc3. This is not an all-cloud adapter: AWS SigV4, Aliyun ACS3 and arbitrary vendor signing are unsupported here. A resource pins a product endpoint; scripts cannot redirect its credential to another host. |
 | [`config`](config.md) | A version-controllable JSON document in plaintext plain.data, optionally validated by a restricted JSON Schema. Use it for non-secret settings; it is not an encrypted generic object. Secret leaves are explicit references to secret resources. |
 | [`crypto_key`](crypto_key.md) | Platform-held aes/hmac/rsa/ecdsa_p256/ed25519/sm2/sm4 key operations. Algorithm selects the key type; partner-protocol modes are call arguments. Private material stays out of scripts. Not a CA, key issuer or universal HSM. |
+| [`ftp`](ftp.md) | Direct file operations against an FTP or FTPS server (plaintext, explicit AUTH TLS/STARTTLS, or implicit TLS over workspace rustls). Credentials stay on the platform; scripts call list/get/put/delete/mkdir/rename/stat over the broker RPC. Not SFTP/SSH and not a file-watch trigger. |
 | [`graphql`](graphql.md) | Calls an existing remote GraphQL HTTP endpoint and returns its data object, raising on GraphQL errors even with HTTP 200. This kind is not Viat’s database viat_gql engine; that engine belongs to postgresql/mysql/sqlite resources. |
 | [`http_api`](http_api.md) | A fixed upstream base URL plus authentication and headers, used by script HTTP helpers and proxy endpoints. Requests are made by the platform; it is not an arbitrary credentialed URL fetcher. Use graphql for GraphQL error handling and cloud_api for action signing. |
 | [`imap`](imap.md) | Read messages, list mailboxes and explicitly mark Seen through platform IMAP. Not SMTP, a general mailbox administrator or a background trigger by itself. |
@@ -34,7 +35,7 @@ A resource is a folder-identified project configuration asset, not an endpoint. 
 | [`smtp`](smtp.md) | A project-specific outbound mail relay, separate from deployment VIAT_SMTP alert settings. The platform owns the credential and fixes sender identity; scripts choose recipients, subject and content, not From. |
 | [`sqlite`](sqlite.md) | A server SQLite file opened by the platform, not Viat’s platform DB or a browser database. SQL/transactions/viat_gql/CRUD work on one node or replicated read-only data, not multi-node shared writes. |
 | [`sqlserver`](sqlserver.md) | Microsoft SQL Server over TDS, SQL authentication and pooled SQL/transactions. No Windows/AD/Kerberos/Azure AD auth, viat_gql/database GraphQL/CRUD engine or business audit block in 1.1.0. |
-| [`storage`](storage.md) | Managed file bytes on local volume/S3 with metadata in a same-project PostgreSQL resource. IDs/keys, owners, policy and evidence are platform-managed. Unlike raw s3, it cannot use MySQL/SQLite/platform DB metadata. |
+| [`storage`](storage.md) | Managed file bytes on local volume, S3 or FTP/FTPS with metadata in a same-project PostgreSQL resource. IDs/keys, owners, policy and evidence are platform-managed. Unlike raw s3 or ftp, it cannot use MySQL/SQLite/platform DB metadata. |
 
 ## Permissions, identity and save semantics
 

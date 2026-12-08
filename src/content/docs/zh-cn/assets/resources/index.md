@@ -1,6 +1,6 @@
 ---
 title: "资源参考总览"
-description: "Viat 1.1.0 全部 20 种资源的配置、秘密边界和 SDK 使用参考。"
+description: "Viat 全部 21 种资源的配置、秘密边界和 SDK 使用参考。"
 doc_id: resources.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,7 +9,7 @@ contract_ids: []
 
 # 资源参考总览
 
-资源是项目内有文件夹身份的配置资产，不是端点、不自动创建远程服务，也不自动启动触发器。本参考覆盖固定 1.1.0 契约的全部 20 种类型。每页包含完整 plain/secret 及嵌套字段、运行规则、配置、实际语言助手、失败恢复和清理。示例仅含合成值/服务桩，未执行，不代表已经测试。
+资源是项目内有文件夹身份的配置资产，不是端点、不自动创建远程服务，也不自动启动触发器。本参考覆盖固定契约的全部 21 种类型。每页包含完整 plain/secret 及嵌套字段、运行规则、配置、实际语言助手、失败恢复和清理。示例仅含合成值/服务桩，未执行，不代表已经测试。
 
 ## 类型目录
 
@@ -19,6 +19,7 @@ contract_ids: []
 | [`cloud_api`](cloud_api.md) | 仅支持 aliyun_rpc_v1、tencent_tc3 两种协议的签名动作调用，不是全云适配器，不支持 AWS SigV4、阿里云 ACS3 或任意厂商签名。资源固定产品端点，脚本不能将凭据改发到另一主机。 |
 | [`config`](config.md) | 在明文 plain.data 中保存可版本控制的 JSON 文档，并可用受限 JSON Schema 校验。适合非秘密配置，不是通用加密对象；秘密叶子应显式引用 secret 资源。 |
 | [`crypto_key`](crypto_key.md) | 对平台持有的 aes/hmac/rsa/ecdsa_p256/ed25519/sm2/sm4 密钥执行操作。algorithm 选密钥类型，协议模式由调用参数决定。私密材料不进脚本，不是 CA、密钥发行方或通用 HSM。 |
+| [`ftp`](ftp.md) | 面向 FTP/FTPS 服务器（明文、显式 AUTH TLS/STARTTLS 或基于工作区 rustls 的隐式 TLS）的平台代理文件操作。凭据保留在平台侧，脚本通过代理 RPC 调用 list/get/put/delete/mkdir/rename/stat。不是 SFTP/SSH，也不是文件监听触发器。 |
 | [`graphql`](graphql.md) | 调用现有远程 GraphQL HTTP 端点并返回 data 对象，即使 HTTP 200 也会在 GraphQL errors 时抛错。这不是 Viat 的数据库 viat_gql 引擎；该引擎属于 postgresql/mysql/sqlite 资源。 |
 | [`http_api`](http_api.md) | 固定上游 base URL、认证和请求头，供脚本 HTTP 助手和代理端点使用。请求由平台发出，不是可随意指定目的地的带凭据抓取器。GraphQL 错误处理应使用 graphql，云动作签名应使用 cloud_api。 |
 | [`imap`](imap.md) | 通过平台 IMAP 读邮件、列邮箱目录并显式标记 Seen，不是 SMTP、通用邮箱管理器，也不会仅因建资源就变成后台触发器。 |
@@ -34,7 +35,7 @@ contract_ids: []
 | [`smtp`](smtp.md) | 项目独立的出站邮件中继，与部署 VIAT_SMTP 告警设置分离。平台持有凭据并固定发件身份，脚本选择收件人、主题、内容，不能改 From。 |
 | [`sqlite`](sqlite.md) | 平台打开的服务端 SQLite 文件，不是 Viat 平台数据库或浏览器数据库。SQL/事务/viat_gql/CRUD 适合单节点或复制只读数据，不适合多节点共享写。 |
 | [`sqlserver`](sqlserver.md) | 通过 TDS、SQL 认证和池化 SQL/事务访问 Microsoft SQL Server。1.1.0 无 Windows/AD/Kerberos/Azure AD 认证、viat_gql/数据库 GraphQL/CRUD 引擎或业务 audit 块。 |
-| [`storage`](storage.md) | 本地卷/S3 文件字节配合同项目 PostgreSQL 元数据，ID/键、所有者、策略和证据由平台管理。不同于原始 s3，不能用 MySQL/SQLite/平台数据库存元数据。 |
+| [`storage`](storage.md) | 本地卷、S3 或 FTP/FTPS 文件字节配合同项目 PostgreSQL 元数据，ID/键、所有者、策略和证据由平台管理。不同于原始 s3 或 ftp，不能用 MySQL/SQLite/平台数据库存元数据。 |
 
 ## 权限、身份与保存语义
 

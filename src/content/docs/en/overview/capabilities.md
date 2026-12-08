@@ -69,7 +69,7 @@ at `300`s by default; background runs use a separate `1800`s ceiling.
   `mongodb`, `redis`.
 - Requests and compute: `http_api`, `graphql`, `llm`, `cloud_api`,
   `library`.
-- Files and messaging: `s3`, `storage`, `amqp`, `smtp`, `imap`, `push`.
+- Files and messaging: `s3`, `storage`, `ftp`, `amqp`, `smtp`, `imap`, `push`.
 - Configuration and security: `config`, `secret`, `crypto_key`.
 
 A resource kind represents a platform capability, not provider API parity —

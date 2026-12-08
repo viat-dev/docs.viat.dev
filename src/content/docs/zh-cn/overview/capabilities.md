@@ -64,7 +64,7 @@ channel: stable
 - 数据库与数据:`postgresql`、`mysql`、`sqlserver`、`sqlite`、`mongodb`、
   `redis`。
 - 请求与计算:`http_api`、`graphql`、`llm`、`cloud_api`、`library`。
-- 文件与消息:`s3`、`storage`、`amqp`、`smtp`、`imap`、`push`。
+- 文件与消息:`s3`、`storage`、`ftp`、`amqp`、`smtp`、`imap`、`push`。
 - 配置与安全:`config`、`secret`、`crypto_key`。
 
 资源种类表示平台能力,不代表各提供商 API 完全一致——例如 SQL Server

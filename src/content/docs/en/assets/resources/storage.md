@@ -1,6 +1,6 @@
 ---
 title: "Managed storage resource"
-description: "Managed file bytes on local volume/S3 with metadata in a same-project PostgreSQL resource. IDs/keys, owners, policy and evidence are platform-managed. Unlike raw s3, it cannot use MySQL/SQLite/platform DB metadata."
+description: "Managed file bytes on local volume, S3 or FTP/FTPS with metadata in a same-project PostgreSQL resource. IDs/keys, owners, policy and evidence are platform-managed. Unlike raw s3 or ftp, it cannot use MySQL/SQLite/platform DB metadata."
 doc_id: resource.storage
 verified_release: '1.1.0'
 channel: stable
@@ -9,13 +9,13 @@ contract_ids: [resource.storage]
 
 # Managed storage resource
 
-Managed file bytes on local volume/S3 with metadata in a same-project PostgreSQL resource. IDs/keys, owners, policy and evidence are platform-managed. Unlike raw s3, it cannot use MySQL/SQLite/platform DB metadata.
+Managed file bytes on local volume, S3 or FTP/FTPS with metadata in a same-project PostgreSQL resource. IDs/keys, owners, policy and evidence are platform-managed. Unlike raw s3 or ftp, it cannot use MySQL/SQLite/platform DB metadata.
 
 Verified against stable Viat 1.1.0. Examples use synthetic values/provider stubs; they were not executed, connected to live services or used to send messages. Start with the [resource overview](index.md).
 
 ## Prerequisites and permissions
 
-Create metadata PostgreSQL first with create/reconcile table/index and row-write privileges. Local needs server-writable mounted directory under VIAT_STORAGE_ROOTS; S3 needs bucket/scoped credentials. Grant appropriate project file authorization rules; an owner value alone is not a grant.
+Create metadata PostgreSQL first with create/reconcile table/index and row-write privileges. Local needs server-writable mounted directory under VIAT_STORAGE_ROOTS; S3 needs bucket/scoped credentials; FTP needs an accessible FTP/FTPS server (TLS certificates verifiable by OS native roots when explicit/implicit TLS is enabled) with write/delete/mkdir rights under base_path/prefix. Grant appropriate project file authorization rules; an owner value alone is not a grant.
 
 ## Complete configuration fields
 
@@ -26,19 +26,27 @@ Required describes structural parsing; conditional provider/backend requirements
 | Field | Type / allowed values | Required | Omitted default | Constraints | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | `plain.allowed_types` | array&lt;string&gt; | no; may be conditional | no explicit default; see rules | — | Permitted declared MIME types; [] means any, not content security scanning. |
-| `plain.backend` | StorageBackend | yes | — | — | Managed file byte backend: local or s3; metadata is always project PostgreSQL. |
+| `plain.backend` | StorageBackend | yes | — | — | Managed file byte backend: local, s3 or ftp; metadata is always project PostgreSQL. |
+| `plain.base_path` | string / null | no; may be conditional | no explicit default; see rules | — | Optional remote base directory prepended to relative FTP paths; rejects .. and backslashes. |
 | `plain.bucket` | string / null | no; may be conditional | no explicit default; see rules | — | Existing bucket name only, not a URL/path. |
 | `plain.endpoint` | string / null | no; may be conditional | no explicit default; see rules | — | Configured service endpoint; exact base-vs-operation and normalization rules depend on kind. |
+| `plain.host` | string / null | no; may be conditional | no explicit default; see rules | — | Server hostname/IP, not a URL or credential. |
 | `plain.max_file_bytes` | integer | no; may be conditional | no explicit default; see rules | minimum: 0; format: "uint64"; 0–18446744073709551615 | Per-file ceiling; 0 uses deployment cap, resource can only lower it. |
 | `plain.metadata` | StorageMetadata | yes | — | — | Project PostgreSQL resource/table holding managed file rows. |
 | `plain.path_style` | boolean | no; may be conditional | no explicit default; see rules | — | Use endpoint/bucket/key rather than bucket.endpoint/key. |
+| `plain.port` | integer / null | no; may be conditional | no explicit default; see rules | minimum: 0; format: "uint16"; 0–65535 | TCP port. Explicitly supply it where required; TLS does not infer a port. |
 | `plain.prefix` | string | no; may be conditional | no explicit default; see rules | — | Relative backend key prefix; include trailing / if desired. |
 | `plain.region` | string / null | no; may be conditional | no explicit default; see rules | — | Signing/operation region; provider rules may require it. |
 | `plain.root` | string / null | no; may be conditional | no explicit default; see rules | — | Server-side absolute local-storage directory under operator allow-listed roots. |
+| `plain.tls` | FtpTls / null | no; may be conditional | no explicit default; see rules | — | Connection transport mode; see provider-specific requirements below. |
+
+#### `FtpTls`
+
+Allowed shape/values: `"none" / "explicit" / "implicit"`.
 
 #### `StorageBackend`
 
-Allowed shape/values: `"local" / "s3"`.
+Allowed shape/values: `"local" / "s3" / "ftp"`.
 
 #### `StorageMetadata`
 
@@ -52,14 +60,16 @@ Allowed shape/values: `"local" / "s3"`.
 | Field | Type / allowed values | Required | Omitted default | Constraints | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | `secret.access_key` | string | no; may be conditional | `""` | — | S3-compatible access-key identifier. |
+| `secret.password` | string | no; may be conditional | `""` | — | Account password/app password, never a plaintext config setting. |
 | `secret.secret_key` | string | no; may be conditional | `""` | — | S3-compatible signing secret. |
 | `secret.session_token` | string / null | no; may be conditional | `null` | — | Optional temporary STS token; rotate before expiry, no automatic refresh. |
+| `secret.username` | string | no; may be conditional | `""` | — | Account name; optional/anonymous rules differ by kind. |
 
 ## Runtime rules, defaults and limits
 
-backend required: local or s3. local requires absolute root in VIAT_STORAGE_ROOTS without parent traversal; normalization clears S3 fields/credentials. s3 requires bucket/region/access_key/secret_key and clears root. endpoint normalized like s3, path_style false; session_token optional, no renewal. prefix defaults empty, relative without .. or backslash; include trailing / for directory-style prefix because keys concatenate. metadata.resource required, folder-resolved; metadata.table defaults viat_files, a simple SQL identifier. Save actually installs/reconciles metadata DDL.
+backend required: local, s3 or ftp. local requires absolute root in VIAT_STORAGE_ROOTS without parent traversal; normalization clears S3/FTP fields and credentials. s3 requires bucket/region/access_key/secret_key and clears root and FTP fields. ftp requires nonblank host (no whitespace/control characters; respects VIAT_OUTBOUND_DENY_PRIVATE for IPv4/IPv6/hostnames), optional port (nonzero; defaults to 21 for none/explicit or 990 for implicit), optional tls (none/explicit/implicit; defaults explicit), optional base_path (no control chars, backslashes or ..), and optional username/password (no CR/LF/NUL; empty username connects as anonymous); normalization clears local/S3 fields and credentials. endpoint normalized like s3, path_style false; session_token optional, no renewal. prefix defaults empty, relative without .. or backslash; include trailing / for directory-style prefix because keys concatenate. metadata.resource required, folder-resolved; metadata.table defaults viat_files, a simple SQL identifier. Save actually installs/reconciles metadata DDL.
 
-max_file_bytes defaults 0 = deployment VIAT_STORAGE_MAX_FILE_BYTES (default 100 MiB); a resource may lower, never raise it. allowed_types [] accepts any; entries trimmed/lowercased and check declared MIME, not malware. Save ensures file authz/metadata audit integration. Failed reconciliation rolls back the declaration; treat external DDL/evidence as real side effects.
+max_file_bytes defaults 0 = deployment VIAT_STORAGE_MAX_FILE_BYTES (default 100 MiB); a resource may lower, never raise it. allowed_types [] accepts any; entries trimmed/lowercased and check declared MIME, not malware. Save ensures file authz/metadata audit integration. Failed reconciliation rolls back the declaration; treat external DDL/evidence as real side effects. On the ftp backend, uploads and downloads stream directly between the server and FTP passive data sockets (EPSV with PASV fallback, always dialing the control peer IP) without buffering whole files in memory; HTTP Range/206 downloads and read_range use FTP REST when supported and fall back cleanly when not. register is local-only and presign is S3-only (use url() / _sign for platform-served downloads on local and ftp).
 
 ## Permissions, identity and save semantics
 
@@ -171,13 +181,13 @@ Create metadata_db as same-project postgresql and authorize file reads first. Wi
 
 ## Test behavior and side effects
 
-Local writes/removes an empty .viat-probe-* file (cleanup best-effort). S3 sends signed ListObjectsV2 max-keys=1. Save also contacts metadata PostgreSQL and creates/reconciles table/index/audit structures: neither is schema-only dry-run.
+Local writes/removes an empty .viat-probe-* file (cleanup best-effort). S3 sends signed ListObjectsV2 max-keys=1. FTP connects, negotiates TLS/login, checks CWD base_path (or NOOP) and closes with QUIT. Save also contacts metadata PostgreSQL and creates/reconciles table/index/audit structures: neither is schema-only dry-run.
 
 Management API: `POST /projects/{slug}/resources/{name}/test?folder=`; CLI: `viat resource test demo`. Inspect body ok: connection failures normally still return HTTP 200 `{ok:false,error:"…"}`, possibly with schema_warnings. Status alone is insufficient; CLI exits nonzero on failure. Run only after approving network/filesystem effects.
 
 ## Common failures and recovery
 
-resource.storage.root_not_allowed/empty_root: fix mounted allowed root; bad_prefix/bad_table: fix names; empty_metadata_resource: name PostgreSQL; missing_credentials/empty_bucket/empty_region: complete S3. Forbidden needs file rules or DB/bucket grants. Size/type rejection needs allowed input, not bypassing metadata.
+resource.storage.root_not_allowed/empty_root: fix mounted allowed root; bad_prefix/bad_table: fix names; empty_metadata_resource: name PostgreSQL; missing_credentials/empty_bucket/empty_region: complete S3; empty_host/bad_host/bad_port/bad_base_path/bad_credentials: fix FTP backend fields. Forbidden needs file rules or DB/bucket/FTP grants. Size/type rejection needs allowed input, not bypassing metadata.
 
 Management errors normally use {error,message}. DTO resource.&lt;kind&gt;.* identifiers often occur in the message of 400 bad_request, not the top-level error; they are not a universal enum returned by every runtime helper. For 401 restore platform auth, 403 check effective project role/runtime rules, 404 check folder/name, 409 resolve duplicate identity or resource_in_use references. Distinguish upstream refusals from platform refusals and determine whether work might already have applied before retrying.
 
@@ -190,12 +200,13 @@ General removal: disable callers, proxy/CRUD targets and related triggers, migra
 ## Related resources
 
 - [S3 resource](s3.md)
+- [FTP / FTPS resource](ftp.md)
 - [PostgreSQL resource](postgresql.md)
 - [SQLite resource](sqlite.md)
 - [Resource overview](index.md)
 
 ## Verification basis
 
-Pinned contract: `contracts/1.1.0/resources.json` → `resource.storage`。
+Pinned contract: `contracts/1.9.0/resources.json` → `resource.storage`。
 
 Reviewed implementation (product-repository-relative paths): viat-core/src/types/resource.rs (KindSpec/Plain/Secret); viat-api/src/dto.rs (normalization/validation); viat-api/src/handlers/resources.rs (CRUD/Test); viat-runtime/src/resource_io.rs, resources_json.rs, python.rs, typescript.rs; viat-api/src/runner/broker.rs; viat-cli/src/main.rs and repo/resources.rs; viat-core/src/types/snapshot.rs.

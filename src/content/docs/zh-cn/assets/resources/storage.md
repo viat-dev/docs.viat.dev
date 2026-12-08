@@ -1,6 +1,6 @@
 ---
 title: "受管 Storage 资源"
-description: "本地卷/S3 文件字节配合同项目 PostgreSQL 元数据，ID/键、所有者、策略和证据由平台管理。不同于原始 s3，不能用 MySQL/SQLite/平台数据库存元数据。"
+description: "本地卷、S3 或 FTP/FTPS 文件字节配合同项目 PostgreSQL 元数据，ID/键、所有者、策略和证据由平台管理。不同于原始 s3 或 ftp，不能用 MySQL/SQLite/平台数据库存元数据。"
 doc_id: resource.storage
 verified_release: '1.1.0'
 channel: stable
@@ -9,13 +9,13 @@ contract_ids: [resource.storage]
 
 # 受管 Storage 资源
 
-本地卷/S3 文件字节配合同项目 PostgreSQL 元数据，ID/键、所有者、策略和证据由平台管理。不同于原始 s3，不能用 MySQL/SQLite/平台数据库存元数据。
+本地卷、S3 或 FTP/FTPS 文件字节配合同项目 PostgreSQL 元数据，ID/键、所有者、策略和证据由平台管理。不同于原始 s3 或 ftp，不能用 MySQL/SQLite/平台数据库存元数据。
 
 本页核对 Viat 1.1.0 稳定版。示例使用合成值/服务桩，未执行、未连接真实服务、未发送消息。先读[资源总览](index.md)。
 
 ## 前置条件与权限
 
-先建元数据 PostgreSQL，权限须可创建/协调表、索引和写行。本地需 VIAT_STORAGE_ROOTS 内可写挂载目录，S3 需桶/限范围凭据。配置项目 file 授权规则，owner 值本身不授予权限。
+先建元数据 PostgreSQL，权限须可创建/协调表、索引和写行。本地需 VIAT_STORAGE_ROOTS 内可写挂载目录，S3 需桶/限范围凭据，FTP 需可访问的 FTP/FTPS 服务（启用 explicit/implicit TLS 时证书须被系统原生根证书信任）并在 base_path/prefix 下具备写入、删除和建目录权限。配置项目 file 授权规则，owner 值本身不授予权限。
 
 ## 完整配置字段
 
@@ -26,19 +26,27 @@ contract_ids: [resource.storage]
 | 字段 | 类型/允许值 | 必填 | 省略默认 | 约束 | 含义 |
 | --- | --- | --- | --- | --- | --- |
 | `plain.allowed_types` | array&lt;string&gt; | 否；可能条件必填 | 无显式默认；见规则 | — | 允许的声明 MIME 类型，[] 表示任意，不是内容安全扫描。 |
-| `plain.backend` | StorageBackend | 是 | — | — | 受管字节后端 local/s3，元数据始终为项目 PostgreSQL。 |
+| `plain.backend` | StorageBackend | 是 | — | — | 受管字节后端 local/s3/ftp，元数据始终为项目 PostgreSQL。 |
+| `plain.base_path` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 可选远端 FTP 基础目录，拼接在相对路径前，拒绝 .. 和反斜杠。 |
 | `plain.bucket` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 现有桶名，不是 URL/路径。 |
 | `plain.endpoint` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 配置的服务端点，base/操作 URL 和规范化规则依类型而定。 |
+| `plain.host` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 服务主机名/IP，不是 URL 或凭据。 |
 | `plain.max_file_bytes` | integer | 否；可能条件必填 | 无显式默认；见规则 | minimum: 0; format: "uint64"; 0–18446744073709551615 | 单文件上限，0 用部署上限，资源只能降低。 |
 | `plain.metadata` | StorageMetadata | 是 | — | — | 保存受管文件行的项目 PostgreSQL 资源/表。 |
 | `plain.path_style` | boolean | 否；可能条件必填 | 无显式默认；见规则 | — | 使用 endpoint/bucket/key，而非 bucket.endpoint/key。 |
+| `plain.port` | integer / null | 否；可能条件必填 | 无显式默认；见规则 | minimum: 0; format: "uint16"; 0–65535 | TCP 端口，必填时须显式提供，TLS 不会推导端口。 |
 | `plain.prefix` | string | 否；可能条件必填 | 无显式默认；见规则 | — | 相对后端键前缀，目录式用法应含末尾 /。 |
 | `plain.region` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 签名/操作区域，提供方规则可能要求必填。 |
 | `plain.root` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 运维允许根目录内的服务端绝对本地存储目录。 |
+| `plain.tls` | FtpTls / null | 否；可能条件必填 | 无显式默认；见规则 | — | 连接传输模式，具体要求见下文。 |
+
+#### `FtpTls`
+
+允许结构/值：`"none" / "explicit" / "implicit"`。
 
 #### `StorageBackend`
 
-允许结构/值：`"local" / "s3"`。
+允许结构/值：`"local" / "s3" / "ftp"`。
 
 #### `StorageMetadata`
 
@@ -52,14 +60,16 @@ contract_ids: [resource.storage]
 | 字段 | 类型/允许值 | 必填 | 省略默认 | 约束 | 含义 |
 | --- | --- | --- | --- | --- | --- |
 | `secret.access_key` | string | 否；可能条件必填 | `""` | — | S3 兼容访问 key 标识。 |
+| `secret.password` | string | 否；可能条件必填 | `""` | — | 账号密码/应用密码，不应作为明文配置。 |
 | `secret.secret_key` | string | 否；可能条件必填 | `""` | — | S3 兼容签名秘密。 |
 | `secret.session_token` | string / null | 否；可能条件必填 | `null` | — | 可选临时 STS token，到期前轮换，不自动刷新。 |
+| `secret.username` | string | 否；可能条件必填 | `""` | — | 账号名，可选/匿名规则随类型而异。 |
 
 ## 运行规则、默认值与限制
 
-backend 必填 local 或 s3。local 要绝对 root 在 VIAT_STORAGE_ROOTS 内无父目录穿越，规范化清空 S3 字段/凭据；s3 要 bucket/region/access_key/secret_key 并清空 root。endpoint 同 s3 规范化，path_style 默认 false，session_token 可选不续期。prefix 默认空，相对且无 .. 或反斜杠，目录式前缀请带末尾 /，因为键直接拼接。metadata.resource 必填按文件夹解析，metadata.table 默认 viat_files，须简单 SQL 标识符。保存真正安装/协调元数据 DDL。
+backend 必填 local、s3 或 ftp。local 要绝对 root 在 VIAT_STORAGE_ROOTS 内无父目录穿越，规范化清空 S3/FTP 字段和凭据；s3 要 bucket/region/access_key/secret_key 并清空 root 与 FTP 字段；ftp 要非空 host（无空白/控制字符，启用 VIAT_OUTBOUND_DENY_PRIVATE 时拦截私有 IPv4/IPv6/主机名）、可选 port（非零，none/explicit 默认 21、implicit 默认 990）、可选 tls（none/explicit/implicit，默认 explicit）、可选 base_path（无控制字符、反斜杠或 ..）与可选 username/password（无 CR/LF/NUL，空用户名默认 anonymous），规范化清空本地与 S3 字段/凭据。endpoint 同 s3 规范化，path_style 默认 false，session_token 可选不续期。prefix 默认空，相对且无 .. 或反斜杠，目录式前缀请带末尾 /，因为键直接拼接。metadata.resource 必填按文件夹解析，metadata.table 默认 viat_files，须简单 SQL 标识符。保存真正安装/协调元数据 DDL。
 
-max_file_bytes 默认 0 = 部署 VIAT_STORAGE_MAX_FILE_BYTES（默认 100 MiB），资源只能降低。allowed_types [] 接受任意，条目裁剪转小写，检查声明 MIME 而非恶意软件。保存确保 file 授权/元数据审计集成，协调失败回退声明，但外部 DDL/证据仍为真实副作用。
+max_file_bytes 默认 0 = 部署 VIAT_STORAGE_MAX_FILE_BYTES（默认 100 MiB），资源只能降低。allowed_types [] 接受任意，条目裁剪转小写，检查声明 MIME 而非恶意软件。保存确保 file 授权/元数据审计集成，协调失败回退声明，但外部 DDL/证据仍为真实副作用。在 ftp 后端上，上传与下载通过被动数据连接（优先 EPSV，回退 PASV，且始终连接控制通道对端 IP）直接流式传输，不在内存中整文件缓冲；HTTP Range/206 与 read_range 在服务端支持时使用 FTP REST，不支持时平滑回退。register 仅限 local，presign 仅限 S3（local 和 ftp 请使用 url() / _sign 获取平台签名下载链接）。
 
 ## 权限、身份与保存语义
 
@@ -171,13 +181,13 @@ Shell 没有方法装饰的 ctx.resources，仅有 JSON 环境投影；不能把
 
 ## Test 行为与副作用
 
-本地写入/删除空 .viat-probe-* 文件（尽力清理），S3 发签名 ListObjectsV2 max-keys=1。保存还联系元数据 PostgreSQL 并创建/协调表、索引、审计，均非仅 schema dry-run。
+本地写入/删除空 .viat-probe-* 文件（尽力清理），S3 发签名 ListObjectsV2 max-keys=1，FTP 建立连接、完成 TLS/登录、检查 CWD base_path（或 NOOP）后 QUIT 退出。保存还联系元数据 PostgreSQL 并创建/协调表、索引、审计，均非仅 schema dry-run。
 
 管理 API 使用 `POST /projects/{slug}/resources/{name}/test?folder=`；CLI 为 `viat resource test demo`。API 检查响应体 `ok`：连接失败通常仍为 HTTP 200 `{ok:false,error:"…"}`，可能附 `schema_warnings`，不能只检查状态码。CLI 失败会非零退出。仅在允许出站/文件动作后执行。
 
 ## 常见失败与恢复
 
-resource.storage.root_not_allowed/empty_root 修正挂载允许根，bad_prefix/bad_table 修正名称，empty_metadata_resource 填 PostgreSQL，missing_credentials/empty_bucket/empty_region 补 S3。forbidden 需 file 规则或数据库/桶授权，大小/类型拒绝需合规输入，不能绕过元数据。
+resource.storage.root_not_allowed/empty_root 修正挂载允许根，bad_prefix/bad_table 修正名称，empty_metadata_resource 填 PostgreSQL，missing_credentials/empty_bucket/empty_region 补 S3，empty_host/bad_host/bad_port/bad_base_path/bad_credentials 修正 FTP 后端字段。forbidden 需 file 规则或数据库/桶/FTP 授权，大小/类型拒绝需合规输入，不能绕过元数据。
 
 管理错误一般为 `{error,message}`。DTO 的 `resource.<kind>.*` 经常位于 400 `bad_request` 的 message，而非顶层 error；不要把它们当成所有运行时助手都会返回的统一枚举。401 先恢复平台登录，403 检查有效项目角色/运行时规则，404 检查 folder/name，409 先解决同名或 `resource_in_use` 引用。远程拒绝与平台拒绝分开诊断，重试前判断上一次动作是否可能已生效。
 
@@ -190,12 +200,13 @@ resource.storage.root_not_allowed/empty_root 修正挂载允许根，bad_prefix/
 ## 相关资源
 
 - [S3 资源](s3.md)
+- [FTP / FTPS 资源](ftp.md)
 - [PostgreSQL 资源](postgresql.md)
 - [SQLite 资源](sqlite.md)
 - [资源总览](index.md)
 
 ## 核验依据
 
-固定契约：`contracts/1.1.0/resources.json` → `resource.storage`。
+固定契约：`contracts/1.9.0/resources.json` → `resource.storage`。
 
 核对实现（产品仓库相对路径）：viat-core/src/types/resource.rs (KindSpec/Plain/Secret); viat-api/src/dto.rs (normalization/validation); viat-api/src/handlers/resources.rs (CRUD/Test); viat-runtime/src/resource_io.rs, resources_json.rs, python.rs, typescript.rs; viat-api/src/runner/broker.rs; viat-cli/src/main.rs and repo/resources.rs; viat-core/src/types/snapshot.rs.

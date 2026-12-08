@@ -177,6 +177,6 @@ resource.sqlite.path_claimed 选择正确项目/文件，路径/根/符号链接
 
 ## 核验依据
 
-固定契约：`contracts/1.1.0/resources.json` → `resource.sqlite`。
+固定契约：`contracts/1.9.0/resources.json` → `resource.sqlite`。
 
 核对实现（产品仓库相对路径）：viat-core/src/types/resource.rs (KindSpec/Plain/Secret); viat-api/src/dto.rs (normalization/validation); viat-api/src/handlers/resources.rs (CRUD/Test); viat-runtime/src/resource_io.rs, resources_json.rs, python.rs, typescript.rs; viat-api/src/runner/broker.rs; viat-cli/src/main.rs and repo/resources.rs; viat-core/src/types/snapshot.rs.

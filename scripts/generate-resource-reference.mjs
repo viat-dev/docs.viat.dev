@@ -6,7 +6,9 @@ import { escapeGeneratedHtml } from './lib/markdown.mjs';
 
 // This only authors the assigned Markdown pages; it never executes examples or contacts services.
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const contract = JSON.parse(await readFile(path.join(root, 'contracts/1.1.0/resources.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(path.join(root, 'contracts/manifest.json'), 'utf8'));
+const contractDir = manifest.contract_bundle.directory;
+const contract = JSON.parse(await readFile(path.join(root, contractDir, 'resources.json'), 'utf8'));
 const meanings = {
   host: pair('Server hostname/IP, not a URL or credential.', '服务主机名/IP，不是 URL 或凭据。'),
   hosts: pair('MongoDB seed hostname list; SRV changes allowed shape.', 'MongoDB 种子主机列表，SRV 会改变允许格式。'),
@@ -64,7 +66,8 @@ const meanings = {
   key: pair('Symmetric key material for aes/hmac/sm4, encoded per key_encoding.', 'aes/hmac/sm4 对称 key，按 key_encoding 编码。'),
   private_key: pair('Asymmetric private material; absent allows supported public-only operations.', '非对称私钥材料，省略时仅可用受支持公钥操作。'),
   previous_key: pair('Rotation slot for AES sealed tokens/HMAC verification only.', '仅 AES 封装 token/HMAC 验证的轮换槽。'),
-  backend: pair('Managed file byte backend: local or s3; metadata is always project PostgreSQL.', '受管字节后端 local/s3，元数据始终为项目 PostgreSQL。'),
+  backend: pair('Managed file byte backend: local, s3 or ftp; metadata is always project PostgreSQL.', '受管字节后端 local/s3/ftp，元数据始终为项目 PostgreSQL。'),
+  base_path: pair('Optional remote base directory prepended to relative FTP paths; rejects .. and backslashes.', '可选远端 FTP 基础目录，拼接在相对路径前，拒绝 .. 和反斜杠。'),
   root: pair('Server-side absolute local-storage directory under operator allow-listed roots.', '运维允许根目录内的服务端绝对本地存储目录。'),
   prefix: pair('Relative backend key prefix; include trailing / if desired.', '相对后端键前缀，目录式用法应含末尾 /。'),
   max_file_bytes: pair('Per-file ceiling; 0 uses deployment cap, resource can only lower it.', '单文件上限，0 用部署上限，资源只能降低。'),
@@ -216,6 +219,7 @@ function rustExample(n) {
   const [op,req] = n.rust;
   let statement;
   if(op==='library') statement=`ctx.library("demo").call("${req.function}", json!(${j(req.args)}))`;
+  else if(op==='ftp_list') statement=`ctx.ftp("demo").list(Some(${j(req.path)}))`;
   else if(op==='meta') statement='Ok(json!({"configured": ctx.resource("demo").meta().get("value").and_then(Value::as_str).map(|s| !s.is_empty()).unwrap_or(false)}))';
   else if(op==='config') statement='Ok(json!({"batch": ctx.resource("demo").meta()["data"]["batch"], "enabled": ctx.resource("demo").meta()["data"]["enabled"]}))';
   else statement=`ctx.resource("demo").call("${op}", json!(${j(req)}))`;
@@ -254,11 +258,12 @@ for(const langCode of ['en','zh-cn']) {
     md+=lang ? '通用删除步骤：先停用调用脚本、代理/CRUD 目标及相关触发器，迁移依赖并保留需要的证据，再用 `viat resource delete demo` 或 DELETE 详情路由。409 `resource_in_use` 时先重新绑定/删除消息指出的端点，不应强行绕过引用。删除配置资产不等于撤销第三方凭据、删除外部数据或回滚已发生副作用。\n\n' : 'General removal: disable callers, proxy/CRUD targets and related triggers, migrate dependencies and retain required evidence; then use `viat resource delete demo` or DELETE on the detail route. For 409 resource_in_use rebind/remove named endpoint holders first; do not bypass references. Removing an asset is not revoking third-party credentials, deleting external data or undoing prior side effects.\n\n';
     md+=`## ${lang?'相关资源':'Related resources'}\n\n${n.related.map(k=>`- [${resources[k].title[lang]}](${k}.md)`).join('\n')}\n- [${lang?'资源总览':'Resource overview'}](index.md)\n\n`;
     md+=`## ${lang?'核验依据':'Verification basis'}\n\n`;
-    md+=(lang?'固定契约：':'Pinned contract: ')+`\`contracts/1.1.0/resources.json\` → \`resource.${r.kind}\`。\n\n`+(lang?'核对实现（产品仓库相对路径）：':'Reviewed implementation (product-repository-relative paths): ')+sources+'.\n';
+    md+=(lang?'固定契约：':'Pinned contract: ')+`\`${contractDir}/resources.json\` → \`resource.${r.kind}\`。\n\n`+(lang?'核对实现（产品仓库相对路径）：':'Reviewed implementation (product-repository-relative paths): ')+sources+'.\n';
     await writeFile(path.join(dir,r.kind+'.md'),await escapeGeneratedHtml(md));
   }
-  let index=`---\ntitle: ${j(lang?'资源参考总览':'Resource reference overview')}\ndescription: ${j(lang?'Viat 1.1.0 全部 20 种资源的配置、秘密边界和 SDK 使用参考。':'Configuration, secret boundaries and SDK use for all 20 Viat 1.1.0 resource kinds.')}\ndoc_id: resources.overview\nverified_release: '1.1.0'\nchannel: stable\ncontract_ids: []\n---\n\n# ${lang?'资源参考总览':'Resource reference overview'}\n\n`;
-  index+=lang ? '资源是项目内有文件夹身份的配置资产，不是端点、不自动创建远程服务，也不自动启动触发器。本参考覆盖固定 1.1.0 契约的全部 20 种类型。每页包含完整 plain/secret 及嵌套字段、运行规则、配置、实际语言助手、失败恢复和清理。示例仅含合成值/服务桩，未执行，不代表已经测试。\n\n' : 'A resource is a folder-identified project configuration asset, not an endpoint. Creating one does not provision a remote service or automatically start a trigger. This reference covers all 20 kinds in the pinned 1.1.0 contract. Every page includes complete plain/secret and nested fields, runtime rules, configuration, actual language helpers, failure recovery and cleanup. Synthetic/stub examples were not executed and are not test claims.\n\n';
+  const count = contract.resources.length;
+  let index=`---\ntitle: ${j(lang?'资源参考总览':'Resource reference overview')}\ndescription: ${j(lang?`Viat 全部 ${count} 种资源的配置、秘密边界和 SDK 使用参考。`:`Configuration, secret boundaries and SDK use for all ${count} Viat resource kinds.`)}\ndoc_id: resources.overview\nverified_release: '1.1.0'\nchannel: stable\ncontract_ids: []\n---\n\n# ${lang?'资源参考总览':'Resource reference overview'}\n\n`;
+  index+=lang ? `资源是项目内有文件夹身份的配置资产，不是端点、不自动创建远程服务，也不自动启动触发器。本参考覆盖固定契约的全部 ${count} 种类型。每页包含完整 plain/secret 及嵌套字段、运行规则、配置、实际语言助手、失败恢复和清理。示例仅含合成值/服务桩，未执行，不代表已经测试。\n\n` : `A resource is a folder-identified project configuration asset, not an endpoint. Creating one does not provision a remote service or automatically start a trigger. This reference covers all ${count} kinds in the pinned contract. Every page includes complete plain/secret and nested fields, runtime rules, configuration, actual language helpers, failure recovery and cleanup. Synthetic/stub examples were not executed and are not test claims.\n\n`;
   index+=lang?'## 类型目录\n\n| wire kind | 用途与边界 |\n| --- | --- |\n':'## Kind inventory\n\n| Wire kind | Purpose and boundary |\n| --- | --- |\n';
   for(const r of contract.resources) index+=`| [\`${r.kind}\`](${r.kind}.md) | ${cell(resources[r.kind].intro[lang])} |\n`;
   index+='\n'+shared(lang);

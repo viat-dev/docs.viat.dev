@@ -18,7 +18,7 @@ test('variadic argument limits preserve exported null as unbounded', () => {
 test('checked-in contract inputs retain exact digests and canonical inventories', async () => {
   const manifest = JSON.parse(await readFile(path.join(ROOT, 'contracts/manifest.json'), 'utf8'));
   const contracts = await readPinnedContracts(ROOT, manifest);
-  assert.equal(contracts['resources.json'].count, 20);
+  assert.equal(contracts['resources.json'].count, 21);
   assert.equal(contracts['languages.json'].count, 10);
   assert.equal(contracts['cli.json'].leaf_count, 144);
   assert.equal(contracts['mcp-tools.json'].count, 46);

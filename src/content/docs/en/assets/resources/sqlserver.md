@@ -173,6 +173,6 @@ General removal: disable callers, proxy/CRUD targets and related triggers, migra
 
 ## Verification basis
 
-Pinned contract: `contracts/1.1.0/resources.json` → `resource.sqlserver`。
+Pinned contract: `contracts/1.9.0/resources.json` → `resource.sqlserver`。
 
 Reviewed implementation (product-repository-relative paths): viat-core/src/types/resource.rs (KindSpec/Plain/Secret); viat-api/src/dto.rs (normalization/validation); viat-api/src/handlers/resources.rs (CRUD/Test); viat-runtime/src/resource_io.rs, resources_json.rs, python.rs, typescript.rs; viat-api/src/runner/broker.rs; viat-cli/src/main.rs and repo/resources.rs; viat-core/src/types/snapshot.rs.

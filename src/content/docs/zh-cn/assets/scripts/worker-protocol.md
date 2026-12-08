@@ -89,7 +89,7 @@ for line in sys.stdin:
 | `http`、`graphql` | HTTP `{method,path,query?,headers?,json? 或 body_text?/body_b64?}` → `{status,headers,body}`；GraphQL `{query,variables?,operation?}` → data。 |
 | `sql_query`、`pg_graphql`、`db_tx` | 绑定 SQL `{sql,params?,execute?}` → rows/affected；PG/MySQL/SQLite GraphQL document/variables；事务 begin/query/execute/graphql/set_reason/commit/rollback。 |
 | `llm`、`llm_stream` | messages/options → chat；流为相同 id 的 delta 回应，最后 done:true，不是一个 value。 |
-| `s3`、`storage` | 对象/文件操作；S3 使用含 s3_op 的帧字段，不是通用 req；storage 使用带 op 的 req。 |
+| `s3`、`storage`、`ftp` | 对象/文件操作；S3 使用含 s3_op 的帧字段，不是通用 req；storage 与 ftp 使用带 op 的 req。 |
 | `cloud`、`crypto` | Cloud action/params 与 crypto op；平台应用凭证/密钥。 |
 | `mail_send`、`imap`、`push_send`、`amqp_publish` | 发送/读取/消息操作；接受不代表送达。 |
 | `redis`、`mongo`、`library_call` | 带 op 的缓存/文档操作；library `{function,args}` 在冻结构建和调用身份下返回函数结果。 |

@@ -89,7 +89,7 @@ Resource names must be declared with `# @resource`; the broker checks kind, proj
 | `http`, `graphql` | HTTP `{method,path,query?,headers?,json? or body_text?/body_b64?}` → `{status,headers,body}`; GraphQL `{query,variables?,operation?}` → data. |
 | `sql_query`, `pg_graphql`, `db_tx` | Bound SQL `{sql,params?,execute?}` → rows/affected; GraphQL document/variables for PG/MySQL/SQLite; transaction begin/query/execute/graphql/set_reason/commit/rollback. |
 | `llm`, `llm_stream` | Messages/options → chat reply; stream replies share id with `delta` then `done:true`, not one ordinary value. |
-| `s3`, `storage` | Object/file operations; S3 uses frame fields including `s3_op`, not the generic req layout. Storage uses tagged req op. |
+| `s3`, `storage`, `ftp` | Object/file operations; S3 uses frame fields including `s3_op`, not the generic req layout. Storage and ftp use tagged req op. |
 | `cloud`, `crypto` | Cloud action/params and crypto tagged operations; platform applies credentials/key material. |
 | `mail_send`, `imap`, `push_send`, `amqp_publish` | Send/fetch/message operations; acceptance is not final delivery. |
 | `redis`, `mongo`, `library_call` | Tagged cache/document operations; library `{function,args}` returns function output under frozen library build and caller principal. |
