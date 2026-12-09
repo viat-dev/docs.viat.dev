@@ -442,6 +442,13 @@
   [
     "viat",
     "project",
+    "delete",
+    "cli-demo",
+    "--yes"
+  ],
+  [
+    "viat",
+    "project",
     "diff",
     "--only",
     "scripts,workflows",

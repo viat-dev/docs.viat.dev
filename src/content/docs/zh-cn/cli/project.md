@@ -4,7 +4,7 @@ description: "Viat 1.1.0 project 的完整语法、逐命令权限、输出、�
 doc_id: cli.project
 verified_release: '1.1.0'
 channel: stable
-contract_ids: ["cli.project.create","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select"]
+contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select"]
 ---
 
 # CLI：project
@@ -12,6 +12,7 @@ contract_ids: ["cli.project.create","cli.project.diff","cli.project.folderize","
 先读 [CLI 总览](overview.md)：会话/目录、退出约定、角色边界、合成占位 ID 和执行授权规则在其中统一定义。本页逐叶补充例外；以下命令不是按顺序执行的脚本。
 
 - [viat project create](#viat-project-create)
+- [viat project delete](#viat-project-delete)
 - [viat project diff](#viat-project-diff)
 - [viat project folderize](#viat-project-folderize)
 - [viat project init](#viat-project-init)
@@ -50,7 +51,38 @@ Clap 参数组（literal metadata）：`{"arguments":["name","slug"],"id":"Creat
 viat project create cli-demo 'CLI Demo'
 ```
 
-**失败处理、验证与清理。** slug 重复/无效时失败，不创建第二个。用 project list 验证并显式 select。不需要的演示项目通过控制台/API 删除（CLI 无 project delete）。
+**失败处理、验证与清理。** slug 重复/无效时失败，不创建第二个。用 project list 验证并显式 select。不需要的演示项目可通过 viat project delete &lt;slug&gt; --yes（或控制台 设置 → 常规 → 危险操作）删除。
+
+## viat project delete
+
+**前提与权限。** 平台 Owner；仅平台 Admin 或项目 Owner 不足。 以下合成名称仅用于隔离演示项目；标识符请替换成该项目 list/create 返回的值。
+
+```text
+Usage: viat project delete [OPTIONS] <SLUG>
+```
+
+**命令别名：** 无。
+
+| 参数 ID / 完整拼写 | 类型、消费值数量、action | 必填 / 默认 | 允许值 | 冲突、别名、解析与原始 Clap 帮助 |
+| --- | --- | --- | --- | --- |
+| `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
+| `json`: `--json` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
+| `slug`: `<SLUG> (#1)` | `String`, 1, `Set` | 是; Clap 无显式默认 | — | — |
+| `yes`: `--yes` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Confirm permanent deletion of the project and all of its data |
+
+Clap 参数组（literal metadata）：`{"arguments":["json","slug","yes"],"id":"Delete","multiple":true,"required":false}`
+
+**输入、行为与副作用。** DELETE /projects/{slug} 在服务端单事务中永久删除该项目及其所有端点、脚本、工作流、资源、触发器、终端用户和执行/行日志，并立即在集群范围内驱逐路由、缓存、进程池、日志流与 WebSocket 会话。审计日志与文件访问日志会保留，外部数据库/对象存储/本地文件不受影响。必须显式传入 --yes；若当前本地配置选中了该 slug，会自动清除 current_project 与 project_token。
+
+**实际输出与退出。** 文本输出 deleted &lt;slug&gt;；--json 打印 {"deleted":"&lt;slug&gt;"}；成功退出 0。 除本节例外外，正常完成为 0，参数/文件/HTTP/运行错误为非零（解析错误通常 2，运行错误通常 1）。
+
+**合成调用示例（只校验语法，不执行）。**
+
+```sh
+viat project delete cli-demo --yes
+```
+
+**失败处理、验证与清理。** 未传 --yes 会拒绝执行；非 Owner（包括项目 Admin）或项目限定 PAT 返回 403，项目不存在返回 404。操作永久不可逆，必要时先导出备份；删除后 slug 可立即复用。
 
 ## viat project diff
 

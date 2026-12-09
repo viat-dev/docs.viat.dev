@@ -1,6 +1,6 @@
 ---
 title: "CLI 完整参考"
-description: "Viat 1.1.0 CLI 的 144 个命令、语法、权限、输出、副作用与恢复索引。"
+description: "Viat 1.10.0 CLI 的 145 个命令、语法、权限、输出、副作用与恢复索引。"
 doc_id: cli.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,7 +9,7 @@ contract_ids: []
 
 # CLI 完整参考
 
-此参考对应稳定服务端/CLI 1.1.0：固定 Clap 合同共有 171 个节点、144 个叶命令。结构来自 contracts/1.1.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现（功能源码 03751a67，版本发布提交 fd340879），不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。
+此参考对应服务端/CLI 1.10.0：固定 Clap 合同共有 172 个节点、145 个叶命令。结构来自 contracts/1.10.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。
 
 ## 命令分组
 
@@ -24,7 +24,7 @@ contract_ids: []
 - [viat license](license.md) — 2 个叶命令
 - [viat logs](logs.md) — 4 个叶命令
 - [viat p-user](p-user.md) — 11 个叶命令
-- [viat project](project.md) — 10 个叶命令
+- [viat project](project.md) — 11 个叶命令
 - [viat publish](publish.md) — 5 个叶命令
 - [viat resource](resource.md) — 9 个叶命令
 - [viat role](role.md) — 5 个叶命令
@@ -72,7 +72,7 @@ viat project list --json
 
 例子 argv 的单一来源为 examples/cli-argv.json（token 数组的数组、argv[0]=viat），与页面由同一数据生成。它只供语法验证，不是可循环执行的脚本：例如 delete/rollback/trigger/baseline 不能按清单顺序跑。读/写/执行/发布分开授权，真实提供方、付费调用、发送消息、设备动作和活库清理必须另行明确同意。
 
-各节给出验证与清理。保留修改前源码/config/数据库备份；远程多阶段命令通常不是全局事务。1.1.0 没有 project delete CLI，管理路由也没有项目 DELETE；不要编造控制台/API 删除入口。只能按已有入口清理所创建资产、触发器与成员，留下空项目；外部数据库、桶、文件和已发消息仍需分别处理。删除本地生成的夹具/导出文件前先核对路径，并单独撤销演示令牌。
+各节给出验证与清理。保留修改前源码/config/数据库备份；远程多阶段命令通常不是全局事务。自 1.10.0 起，项目 Owner 可通过 `viat project delete <slug> --yes`、控制台「设置 → 常规 → 危险操作」或 `DELETE /projects/{slug}` 永久删除整个项目（保留审计日志；外部数据库、桶、文件和已发消息仍需分别处理）。删除本地生成的夹具/导出文件前先核对路径，并单独撤销演示令牌。
 
 ## 不支持或不是本版本命令
 
@@ -80,4 +80,4 @@ viat project list --json
 
 ## 核验依据
 
-固定语法：`contracts/1.1.0/cli.json`; `crates/viat-cli/src/main.rs`. 通用客户端/配置：`crates/viat-cli/src/{client,config,pathref}.rs`. 权限定义：`crates/viat-core/src/types/project.rs:5–24`. 行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。
+固定语法：`contracts/1.10.0/cli.json`; `crates/viat-cli/src/main.rs`. 通用客户端/配置：`crates/viat-cli/src/{client,config,pathref}.rs`. 权限定义：`crates/viat-core/src/types/project.rs:5–24`. 行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。

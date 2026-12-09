@@ -17,7 +17,7 @@ contract_ids: []
 - 任何成员可 `GET /projects/{slug}`。
 - 修改用 `PUT /projects/{slug}`,要求项目 `owner`/`admin`;
   `developer`/`operator` 被拒绝,平台角色不能替代成员关系。
-- 创建与成员操作见[创建与协作](create-and-collaborate.md)。
+- 永久删除项目用 `DELETE /projects/{slug}`（控制台「常规」页签底部的危险操作卡片，或 `viat project delete <slug> --yes`），仅限项目 `owner` 且拒绝项目限定 PAT；详见[创建与协作](create-and-collaborate.md)。
 
 > [!NOTE]
 > 控制台的项目设置页含 General、Authentication、Identity Provider、

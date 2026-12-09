@@ -4,7 +4,7 @@ description: "Complete Viat 1.1.0 project grammar, per-command permissions, outp
 doc_id: cli.project
 verified_release: '1.1.0'
 channel: stable
-contract_ids: ["cli.project.create","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select"]
+contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select"]
 ---
 
 # CLI: project
@@ -12,6 +12,7 @@ contract_ids: ["cli.project.create","cli.project.diff","cli.project.folderize","
 Read the [CLI overview](overview.md) for session/CWD resolution, exit conventions, role boundaries, synthetic IDs and execution authorization. This page documents leaf-specific exceptions; the commands are not a script to run in order.
 
 - [viat project create](#viat-project-create)
+- [viat project delete](#viat-project-delete)
 - [viat project diff](#viat-project-diff)
 - [viat project folderize](#viat-project-folderize)
 - [viat project init](#viat-project-init)
@@ -50,7 +51,38 @@ Clap argument groups (literal metadata): `{"arguments":["name","slug"],"id":"Cre
 viat project create cli-demo 'CLI Demo'
 ```
 
-**Failure handling, verification and cleanup.** Duplicate/invalid slug fails without creating another project. Verify project list; select explicitly. Delete an unwanted demo project through the console/API (there is no project delete CLI leaf).
+**Failure handling, verification and cleanup.** Duplicate/invalid slug fails without creating another project. Verify project list; select explicitly. Remove an unwanted demo project with viat project delete &lt;slug&gt; --yes (or Console Settings → General → Danger zone).
+
+## viat project delete
+
+**Prerequisites and permissions.** Platform Owner; platform Admin and project Owner alone are insufficient. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+
+```text
+Usage: viat project delete [OPTIONS] <SLUG>
+```
+
+**Command aliases:** none.
+
+| Argument ID / all spellings | Type, value count, action | Required / default | Allowed values | Conflicts, aliases, parsing and original Clap help |
+| --- | --- | --- | --- | --- |
+| `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
+| `json`: `--json` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
+| `slug`: `<SLUG> (#1)` | `String`, 1, `Set` | yes; no explicit Clap default | — | — |
+| `yes`: `--yes` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Confirm permanent deletion of the project and all of its data |
+
+Clap argument groups (literal metadata): `{"arguments":["json","slug","yes"],"id":"Delete","multiple":true,"required":false}`
+
+**Inputs, behavior and side effects.** DELETE /projects/{slug} permanently deletes the project and all project-owned endpoints, scripts, workflows, resources, triggers, end users, and execution/line logs in a single server-side transaction, then evicts routes, caches, worker pools, SSE log streams, and WebSocket sessions across the cluster. Audit logs and file access logs are retained, and external databases/buckets/files are untouched. Requires --yes to execute; clears current_project and project_token in local config if the deleted slug was selected.
+
+**Actual output and exit.** Text: deleted &lt;slug&gt;; --json prints {"deleted":"&lt;slug&gt;"}; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
+
+**Synthetic invocation (syntax validation only; not executed).**
+
+```sh
+viat project delete cli-demo --yes
+```
+
+**Failure handling, verification and cleanup.** Refuses without --yes. Returns 403 for non-Owners (including project Admin) or project-scoped PATs, and 404 when the slug does not exist. Permanent and irreversible: back up or export first if needed. The slug can be reused immediately after deletion.
 
 ## viat project diff
 

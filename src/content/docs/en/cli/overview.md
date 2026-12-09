@@ -1,6 +1,6 @@
 ---
 title: "Complete CLI reference"
-description: "All 144 Viat 1.1.0 CLI commands: grammar, permissions, outputs, effects and recovery."
+description: "All 145 Viat 1.10.0 CLI commands: grammar, permissions, outputs, effects and recovery."
 doc_id: cli.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,7 +9,7 @@ contract_ids: []
 
 # Complete CLI reference
 
-This reference targets stable server/CLI 1.1.0: the pinned Clap contract has 171 nodes and 144 leaf commands. Structure comes from contracts/1.1.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations (feature source 03751a67, release version commit fd340879), not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.
+This reference targets server/CLI 1.10.0: the pinned Clap contract has 172 nodes and 145 leaf commands. Structure comes from contracts/1.10.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.
 
 ## Command groups
 
@@ -24,7 +24,7 @@ This reference targets stable server/CLI 1.1.0: the pinned Clap contract has 171
 - [viat license](license.md) — 2 leaf commands
 - [viat logs](logs.md) — 4 leaf commands
 - [viat p-user](p-user.md) — 11 leaf commands
-- [viat project](project.md) — 10 leaf commands
+- [viat project](project.md) — 11 leaf commands
 - [viat publish](publish.md) — 5 leaf commands
 - [viat resource](resource.md) — 9 leaf commands
 - [viat role](role.md) — 5 leaf commands
@@ -72,7 +72,7 @@ Object IDs come from the server. Example UUID 00000000-0000-4000-8000-0000000000
 
 The single argv source is examples/cli-argv.json (array of token arrays, argv[0]=viat), generated from the same data as the pages. It is for syntax validation only, not an execution loop: delete/rollback/trigger/baseline must not be run in manifest order. Authorize reads, writes, execution and publish separately; real providers, paid calls, message sends, device actions and live cleanup require separate explicit opt-in.
 
-Each section explains verification and cleanup. Keep previous source/config/database backups; remote multi-stage commands are generally not globally transactional. In 1.1.0 there is no project delete CLI or management DELETE route; do not invent a console/API removal entry point. Clean up owned assets, triggers and memberships through supported operations, leaving the empty project. External DBs, buckets, files and sent messages need separate handling. Check paths before deleting generated local fixtures/exports and revoke demo tokens separately.
+Each section explains verification and cleanup. Keep previous source/config/database backups; remote multi-stage commands are generally not globally transactional. Starting in 1.10.0, a project Owner can permanently delete an entire project via `viat project delete <slug> --yes`, Console Settings → General → Danger zone, or `DELETE /projects/{slug}` (audit logs are retained; external DBs, buckets, files and sent messages still need separate handling). Check paths before deleting generated local fixtures/exports and revoke demo tokens separately.
 
 ## Unsupported or nonexistent command spellings
 
@@ -80,4 +80,4 @@ There is no project push, tokens create, push --prune, global --json or retired 
 
 ## Verification basis
 
-Pinned grammar: `contracts/1.1.0/cli.json`; `crates/viat-cli/src/main.rs`. Common client/config: `crates/viat-cli/src/{client,config,pathref}.rs`. Role definitions: `crates/viat-core/src/types/project.rs:5–24`. Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.
+Pinned grammar: `contracts/1.10.0/cli.json`; `crates/viat-cli/src/main.rs`. Common client/config: `crates/viat-cli/src/{client,config,pathref}.rs`. Role definitions: `crates/viat-core/src/types/project.rs:5–24`. Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.

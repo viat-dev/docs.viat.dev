@@ -26,7 +26,7 @@ channel: stable
 
 | 项目角色 | 典型允许操作 |
 | --- | --- |
-| `owner` | 内容、发布、设置与成员;最后一个 Owner 不能被移除或降级 |
+| `owner` | 内容、发布、设置、成员与删除项目；最后一个 Owner 不能被移除或降级 |
 | `admin` | 内容管理、发布、项目设置与成员管理 |
 | `developer` | 创建与编辑内容;不能发布、不能管成员 |
 | `operator` | 查看项目与日志;不能编辑内容 |
@@ -179,11 +179,38 @@ viat project member ls --json
 | 拒绝 message 含 `last_owner` | 先提升另一 Owner——这是有意的安全检查 |
 | 能看项目但不能发布 | 项目角色是 `developer`/`operator`;与平台角色无关 |
 
+## 7. 删除项目
+
+自 `1.10.0` 起，项目 **Owner** 可以永久删除整个项目（`admin` / `developer` / `operator`、非成员以及项目限定 PAT 均会被 `403` 拒绝）：
+
+:::tabs id=project-delete
+
+::tab 控制台
+
+打开目标项目，进入 **设置 → 常规** 底部的 **危险操作（Danger zone）** 卡片，点击 **删除项目** 并在确认弹窗中输入完整的项目 slug 后提交。删除成功后会自动清理本地缓存并跳回 `/projects`。
+
+::tab CLI
+
+```sh
+viat project delete hello-lab --yes
+```
+
+未传 `--yes` 会直接拒绝执行；支持 `--json` 返回 `{"deleted":"hello-lab"}`。若本地配置当前选中的正是该 slug，命令会自动清空 `current_project` 与 `project_token`。
+
+::tab 管理 API
+
+```sh
+curl -sS -X DELETE "$BASE/projects/hello-lab" \
+  -H "Authorization: Bearer $PLATFORM_ACCESS_TOKEN"
+```
+
+:::
+
+删除在服务端单事务内完成，并立即在单节点及多实例集群中驱逐已发布路由、进程池、缓存、实时 SSE 日志流、运行中的异步任务及 WebSocket 会话。**审计日志（`audit_logs`）与文件访问日志（`file_access_logs`）会完整保留**，删除操作本身也会被审计记录；删除后该 slug 可立即复用。注意外部业务数据库、S3/FTP 存储文件及本地工作目录不会被删除，需要另行处理。
+
 ## 清理
 
-教程结束时:按[第一个端点](../getting-started/first-endpoint.md)清理创建的
-端点/脚本;移除临时协作者但保留至少一个 Owner;完成后清掉本地会话凭据。
-CLI 没有 `project delete` 命令——不要编造,也不要直接删平台数据库行当捷径。
+教程结束时：如需保留项目，可按[第一个端点](../getting-started/first-endpoint.md)清理创建的端点/脚本并移除临时协作者（保留至少一个 Owner）；如需彻底移除演示项目，可由项目 Owner 执行 `viat project delete hello-lab --yes`；完成后清掉本地会话凭据。不要直接删平台数据库行当捷径。
 
 ## 核验依据
 

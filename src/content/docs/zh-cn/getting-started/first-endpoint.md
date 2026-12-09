@@ -271,8 +271,8 @@ viat endpoint list --json
 viat script list --json
 ```
 
-示例路由不再响应;列表里内置认证端点仍在,属正常现象。命令不会删除项目或
-历史执行记录;本 CLI 没有 `viat project delete`。最后 `viat auth logout`
+示例路由不再响应;列表里内置认证端点仍在,属正常现象。以上命令不会删除项目或
+历史执行记录;如需彻底删除整个演示项目,项目 Owner 可执行 `viat project delete hello-lab --yes`（保留审计日志）。最后 `viat auth logout`
 清理解析到的**本地**会话(撤销服务端会话用控制台的会话管理);确认不再需要后
 移除本地目录,不要把 `.viat/` 提交或打包。
 

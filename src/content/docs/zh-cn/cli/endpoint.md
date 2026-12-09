@@ -369,15 +369,20 @@ Usage: viat endpoint update-info [OPTIONS] <ID>
 
 | 参数 ID / 完整拼写 | 类型、消费值数量、action | 必填 / 默认 | 允许值 | 冲突、别名、解析与原始 Clap 帮助 |
 | --- | --- | --- | --- | --- |
+| `clear_crud`: `--clear-crud` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 冲突 ID：crud_resource; 原始帮助：Explicitly clear a CRUD binding so the leaf can rebind to `--script` or `--workflow` in draft without interrupting the live snapshot |
 | `clear_method`: `--clear-method` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
 | `clear_script`: `--clear-script` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
+| `clear_workflow`: `--clear-workflow` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
+| `crud_config`: `--crud-config` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：JSON `crud_config` object (replaces config on a CRUD leaf, or pairs with `--crud-resource` when rebinding into CRUD) |
+| `crud_resource`: `--crud-resource` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 冲突 ID：script, workflow; 原始帮助：Bind or rebind this leaf to a CRUD database resource (`postgresql`, `mysql`, or `sqlite`). Supply `--crud-config` when converting from script/workflow. Draft only until publish |
 | `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
 | `id`: `<ID> (#1)` | `String`, 1, `Set` | 是; Clap 无显式默认 | — | — |
 | `method`: `--method` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | — |
 | `script`: `--script` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | — |
 | `segment`: `--segment` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | — |
+| `workflow`: `--workflow` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 冲突 ID：script |
 
-Clap 参数组（literal metadata）：`{"arguments":["clear_method","clear_script","id","method","script","segment"],"id":"UpdateInfo","multiple":true,"required":false}`
+Clap 参数组（literal metadata）：`{"arguments":["clear_crud","clear_method","clear_script","clear_workflow","crud_config","crud_resource","id","method","script","segment","workflow"],"id":"UpdateInfo","multiple":true,"required":false}`
 
 **输入、行为与副作用。** PUT 只发送提供的 segment/method/script；--clear-method/--clear-script 显式发 null。不能重绑所有目标类型（无 workflow/resource 替换参数）。
 

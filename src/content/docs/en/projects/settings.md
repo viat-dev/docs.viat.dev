@@ -19,7 +19,7 @@ Reading and changing:
 - Changes go through `PUT /projects/{slug}` and require project
   `owner`/`admin`; `developer` and `operator` are denied, and a platform role
   never substitutes for membership.
-- Creation and membership live in [create and collaborate](create-and-collaborate.md).
+- Permanent deletion goes through `DELETE /projects/{slug}` (also in Console **Settings → General → Danger zone** and `viat project delete <slug> --yes`), requires project `owner`, and rejects project-scoped PATs; see [create and collaborate](create-and-collaborate.md).
 
 > [!NOTE]
 > The console's project settings page shows General, Authentication, Identity

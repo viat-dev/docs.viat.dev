@@ -297,8 +297,9 @@ viat script list --json
 ```
 
 The demo route stops answering; the built-in auth endpoints remain listed —
-that is expected. The commands do not delete the project or run history;
-there is no `viat project delete` in this CLI. Finish with `viat auth logout`,
+that is expected. The commands above do not delete the project or run history;
+to remove the entire demo project, a project Owner can run
+`viat project delete hello-lab --yes` (audit logs are retained). Finish with `viat auth logout`,
 which clears the **local** CLI session (revoke server sessions from the
 console's session controls); remove the local directory once you are sure,
 and never commit or share `.viat/`.

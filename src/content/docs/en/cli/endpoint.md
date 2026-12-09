@@ -369,15 +369,20 @@ Usage: viat endpoint update-info [OPTIONS] <ID>
 
 | Argument ID / all spellings | Type, value count, action | Required / default | Allowed values | Conflicts, aliases, parsing and original Clap help |
 | --- | --- | --- | --- | --- |
+| `clear_crud`: `--clear-crud` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | conflict IDs: crud_resource; help: Explicitly clear a CRUD binding so the leaf can rebind to `--script` or `--workflow` in draft without interrupting the live snapshot |
 | `clear_method`: `--clear-method` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
 | `clear_script`: `--clear-script` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
+| `clear_workflow`: `--clear-workflow` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
+| `crud_config`: `--crud-config` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: JSON `crud_config` object (replaces config on a CRUD leaf, or pairs with `--crud-resource` when rebinding into CRUD) |
+| `crud_resource`: `--crud-resource` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | conflict IDs: script, workflow; help: Bind or rebind this leaf to a CRUD database resource (`postgresql`, `mysql`, or `sqlite`). Supply `--crud-config` when converting from script/workflow. Draft only until publish |
 | `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
 | `id`: `<ID> (#1)` | `String`, 1, `Set` | yes; no explicit Clap default | — | — |
 | `method`: `--method` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | — |
 | `script`: `--script` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | — |
 | `segment`: `--segment` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | — |
+| `workflow`: `--workflow` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | conflict IDs: script |
 
-Clap argument groups (literal metadata): `{"arguments":["clear_method","clear_script","id","method","script","segment"],"id":"UpdateInfo","multiple":true,"required":false}`
+Clap argument groups (literal metadata): `{"arguments":["clear_crud","clear_method","clear_script","clear_workflow","crud_config","crud_resource","id","method","script","segment","workflow"],"id":"UpdateInfo","multiple":true,"required":false}`
 
 **Inputs, behavior and side effects.** PUT sends only provided segment/method/script keys; --clear-method and --clear-script send explicit null. It cannot rebind every target kind (no workflow/resource replacement flag here).
 

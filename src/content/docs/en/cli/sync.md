@@ -42,8 +42,9 @@ Usage: viat export [OPTIONS] [SLUG]
 | `only`: `--only` | `String`, 1, `Append` | no; conditional requirements below; no explicit Clap default | — | value delimiter: "," |
 | `output`: `--output` / `-o` | `PathBuf`, 1, `Set` | no; conditional requirements below; no explicit Clap default ; runtime: `./<slug>.viatpkg` | — | help: Output path (defaults to `./<slug>.viatpkg`) |
 | `slug`: `<SLUG> (#1)` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default ; runtime: `current_project` | — | help: Project slug to export (defaults to the selected project) |
+| `with_secrets`: `--with-secrets` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Seal every secret value into the bundle and print the one-time key (supply it to `viat import` on stdin). Owner-only on the server |
 
-Clap argument groups (literal metadata): `{"arguments":["only","output","slug"],"id":"Export","multiple":true,"required":false}`
+Clap argument groups (literal metadata): `{"arguments":["only","output","slug","with_secrets"],"id":"Export","multiple":true,"required":false}`
 
 **Inputs, behavior and side effects.** Freshly pulls selected/positional project into temporary staging, packs gzip tar .viatpkg, cleans staging. Runtime output default ./&lt;slug&gt;.viatpkg. Same --only kind selection and permissions as pull. Does not export credentials or select a different project.
 
@@ -74,9 +75,11 @@ Usage: viat import [OPTIONS] <FILE>
 | `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
 | `only`: `--only` | `String`, 1, `Append` | no; conditional requirements below; no explicit Clap default | — | value delimiter: "," |
 | `prune`: `--prune` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Mirror the bundle onto the server, deleting server-only items. Off by default (non-destructive upsert) |
+| `publish`: `--publish` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Publish the project after a successful import. A refused publish (test failures, warnings) is printed, not acknowledged |
+| `update_authorizers`: `--update-authorizers` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Also overwrite existing secret-bearing authorizers with the bundle's config and any required sealed credentials. Off by default |
 | `update_resources`: `--update-resources` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Also update resources that already exist here and carry secrets. Off by default: a bundle's host/port are the source environment's |
 
-Clap argument groups (literal metadata): `{"arguments":["as_slug","file","only","prune","update_resources"],"id":"Import","multiple":true,"required":false}`
+Clap argument groups (literal metadata): `{"arguments":["as_slug","file","only","prune","publish","update_authorizers","update_resources"],"id":"Import","multiple":true,"required":false}`
 
 **Inputs, behavior and side effects.** Unpacks .viatpkg into temporary staging, reads viat.yaml, creates target project if absent, applies non-destructive upserts by default. --as changes target slug; current selection is not the destination override. --prune deliberately mirrors server-only items away. New secret-bearing resources are skipped; existing ones are entirely kept unless --update-resources, to avoid pointing target credentials at source hosts.
 
@@ -132,13 +135,14 @@ Usage: viat push [OPTIONS]
 
 | Argument ID / all spellings | Type, value count, action | Required / default | Allowed values | Conflicts, aliases, parsing and original Clap help |
 | --- | --- | --- | --- | --- |
+| `allow_rebind`: `--allow-rebind` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Allow rebinding existing leaf endpoints between script, workflow, and crud (or switching a crud leaf's database resource) in draft. Published routes remain untouched until `viat publish apply` |
 | `force_authz`: `--force-authz` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Push even though the server's authorization model changed since this checkout last pulled or pushed — overwriting that change |
 | `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
 | `json`: `--json` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
 | `only`: `--only` | `String`, 1, `Append` | no; conditional requirements below; no explicit Clap default | — | value delimiter: ","; help: Comma-separated kinds (e.g. scripts,endpoints), not individual files |
 | `yes`: `--yes` / `-y` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Apply deletions from the authorization model or roles (types, attrs, actions, subject attrs, roles). Without it, a push that would delete any lists them and stops |
 
-Clap argument groups (literal metadata): `{"arguments":["force_authz","json","only","yes"],"id":"Push","multiple":true,"required":false}`
+Clap argument groups (literal metadata): `{"arguments":["allow_rebind","force_authz","json","only","yes"],"id":"Push","multiple":true,"required":false}`
 
 **Inputs, behavior and side effects.** CWD repo → remote drafts. --only chooses kinds, not filenames; empty means all, unknown kinds silently do nothing. Mirror deletion is ALREADY ON for meta, schedules, watches, queue/ws triggers, syncable chat accounts/triggers and endpoint nodes; scripts/workflows/resources are never pruned by absence. No --prune flag exists on push.
 

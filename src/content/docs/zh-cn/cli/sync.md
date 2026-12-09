@@ -42,8 +42,9 @@ Usage: viat export [OPTIONS] [SLUG]
 | `only`: `--only` | `String`, 1, `Append` | 否；条件必填见行为; Clap 无显式默认 | — | 值分隔符："," |
 | `output`: `--output` / `-o` | `PathBuf`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认；运行时：`./<slug>.viatpkg` | — | 原始帮助：Output path (defaults to `./<slug>.viatpkg`) |
 | `slug`: `<SLUG> (#1)` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认；运行时：`current_project` | — | 原始帮助：Project slug to export (defaults to the selected project) |
+| `with_secrets`: `--with-secrets` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Seal every secret value into the bundle and print the one-time key (supply it to `viat import` on stdin). Owner-only on the server |
 
-Clap 参数组（literal metadata）：`{"arguments":["only","output","slug"],"id":"Export","multiple":true,"required":false}`
+Clap 参数组（literal metadata）：`{"arguments":["only","output","slug","with_secrets"],"id":"Export","multiple":true,"required":false}`
 
 **输入、行为与副作用。** 把所选/位置参数项目新 pull 到临时目录，打成 gzip tar .viatpkg 后清临时目录。输出默认 ./&lt;slug&gt;.viatpkg。--only 类别与权限同 pull。不导出凭据、不切项目。
 
@@ -74,9 +75,11 @@ Usage: viat import [OPTIONS] <FILE>
 | `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
 | `only`: `--only` | `String`, 1, `Append` | 否；条件必填见行为; Clap 无显式默认 | — | 值分隔符："," |
 | `prune`: `--prune` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Mirror the bundle onto the server, deleting server-only items. Off by default (non-destructive upsert) |
+| `publish`: `--publish` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Publish the project after a successful import. A refused publish (test failures, warnings) is printed, not acknowledged |
+| `update_authorizers`: `--update-authorizers` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Also overwrite existing secret-bearing authorizers with the bundle's config and any required sealed credentials. Off by default |
 | `update_resources`: `--update-resources` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Also update resources that already exist here and carry secrets. Off by default: a bundle's host/port are the source environment's |
 
-Clap 参数组（literal metadata）：`{"arguments":["as_slug","file","only","prune","update_resources"],"id":"Import","multiple":true,"required":false}`
+Clap 参数组（literal metadata）：`{"arguments":["as_slug","file","only","prune","publish","update_authorizers","update_resources"],"id":"Import","multiple":true,"required":false}`
 
 **输入、行为与副作用。** 解包 .viatpkg 到临时目录，读 viat.yaml，必要时创建目标项目；默认非破坏 upsert。--as 改目标 slug；当前选择不是目标覆盖。--prune 明确启用镜像删除。新含秘密资源被跳过；已有含秘密资源整体保留，除非 --update-resources，防止目标凭据连源主机。
 
@@ -132,13 +135,14 @@ Usage: viat push [OPTIONS]
 
 | 参数 ID / 完整拼写 | 类型、消费值数量、action | 必填 / 默认 | 允许值 | 冲突、别名、解析与原始 Clap 帮助 |
 | --- | --- | --- | --- | --- |
+| `allow_rebind`: `--allow-rebind` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Allow rebinding existing leaf endpoints between script, workflow, and crud (or switching a crud leaf's database resource) in draft. Published routes remain untouched until `viat publish apply` |
 | `force_authz`: `--force-authz` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Push even though the server's authorization model changed since this checkout last pulled or pushed — overwriting that change |
 | `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
 | `json`: `--json` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
 | `only`: `--only` | `String`, 1, `Append` | 否；条件必填见行为; Clap 无显式默认 | — | 值分隔符：","; 原始帮助：Comma-separated kinds (e.g. scripts,endpoints), not individual files |
 | `yes`: `--yes` / `-y` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Apply deletions from the authorization model or roles (types, attrs, actions, subject attrs, roles). Without it, a push that would delete any lists them and stops |
 
-Clap 参数组（literal metadata）：`{"arguments":["force_authz","json","only","yes"],"id":"Push","multiple":true,"required":false}`
+Clap 参数组（literal metadata）：`{"arguments":["allow_rebind","force_authz","json","only","yes"],"id":"Push","multiple":true,"required":false}`
 
 **输入、行为与副作用。** CWD 仓库 → 远程草稿。--only 选类别而非文件，空表示全部，未知类别静默无操作。meta/调度/watch/queue/ws trigger/可同步聊天账号及 trigger/端点已默认镜像删除；脚本/工作流/资源不因缺本地文件而删。push 没有 --prune 参数。
 

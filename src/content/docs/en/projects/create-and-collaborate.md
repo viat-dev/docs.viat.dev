@@ -31,7 +31,7 @@ authorizers and never appear in this table.
 
 | Project role | Typical permitted work |
 | --- | --- |
-| `owner` | Content, publish, settings, membership; the last Owner cannot be removed or demoted |
+| `owner` | Content, publish, settings, membership, and project deletion; the last Owner cannot be removed or demoted |
 | `admin` | Content management, publish, project settings, membership |
 | `developer` | Create/edit content; no publish or member management |
 | `operator` | View the project and logs; no content edits |
@@ -206,13 +206,38 @@ independent operations; the remote-command flow in
 | Refusal message contains `last_owner` | Promote another Owner first — this is a deliberate safety check |
 | Can view but cannot publish | The project role is `developer`/`operator`; platform roles are irrelevant here |
 
+## 7. Delete a project
+
+Starting in `1.10.0`, a project **Owner** can permanently delete an entire project (`admin`, `developer`, `operator`, non-members, and project-scoped PATs are refused with `403`):
+
+:::tabs id=project-delete
+
+::tab Console
+
+Open the target project, go to **Settings → General**, scroll to the **Danger zone** card, click **Delete project**, and type the project slug to confirm. After deletion, project queries are cleared and the console navigates to `/projects`.
+
+::tab CLI
+
+```sh
+viat project delete hello-lab --yes
+```
+
+Omitting `--yes` refuses execution; `--json` outputs `{"deleted":"hello-lab"}`. If `current_project` in your local config matches the deleted slug, the CLI clears `current_project` and `project_token` automatically.
+
+::tab Management API
+
+```sh
+curl -sS -X DELETE "$BASE/projects/hello-lab" \
+  -H "Authorization: Bearer $PLATFORM_ACCESS_TOKEN"
+```
+
+:::
+
+Deletion executes in a single server-side transaction and immediately evicts published routes, worker pools, caches, live SSE log tails, in-flight async runs, and WebSocket sessions across all instances. **Audit logs (`audit_logs`) and file access logs (`file_access_logs`) are preserved**, including the deletion request itself, and the slug can be reused immediately. External databases, S3/FTP files, and local repo directories are not touched and must be cleaned up separately.
+
 ## Cleanup
 
-At the end of a tutorial: clean up the created endpoints/scripts per
-[first endpoint](../getting-started/first-endpoint.md); remove temporary
-collaborators while keeping at least one Owner; clear local session
-credentials afterwards. The CLI has no `project delete` command — do not
-invent one, and do not shortcut by deleting platform database rows.
+At the end of a tutorial: to keep the project, clean up the created endpoints/scripts per [first endpoint](../getting-started/first-endpoint.md) and remove temporary collaborators while keeping at least one Owner; to remove a disposable demo project entirely, a project Owner can run `viat project delete hello-lab --yes`. Clear local session credentials afterwards, and never shortcut by deleting platform database rows.
 
 ## Verification basis
 
