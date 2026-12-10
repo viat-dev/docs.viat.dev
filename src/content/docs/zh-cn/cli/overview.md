@@ -1,6 +1,6 @@
 ---
 title: "CLI 完整参考"
-description: "Viat 1.10.0 CLI 的 145 个命令、语法、权限、输出、副作用与恢复索引。"
+description: "Viat 1.11.0 CLI 的 148 个命令、语法、权限、输出、副作用与恢复索引。"
 doc_id: cli.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,10 +9,11 @@ contract_ids: []
 
 # CLI 完整参考
 
-此参考对应服务端/CLI 1.10.0：固定 Clap 合同共有 172 个节点、145 个叶命令。结构来自 contracts/1.10.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。
+此参考对应服务端/CLI 1.11.0：固定 Clap 合同共有 176 个节点、148 个叶命令。结构来自 contracts/1.11.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。
 
 ## 命令分组
 
+- [viat admin](admin.md) — 1 个叶命令
 - [viat apikey](apikey.md) — 3 个叶命令
 - [viat audit](audit.md) — 2 个叶命令
 - [viat auth](auth.md) — 6 个叶命令
@@ -24,9 +25,9 @@ contract_ids: []
 - [viat license](license.md) — 2 个叶命令
 - [viat logs](logs.md) — 4 个叶命令
 - [viat p-user](p-user.md) — 11 个叶命令
-- [viat project](project.md) — 11 个叶命令
+- [viat project](project.md) — 12 个叶命令
 - [viat publish](publish.md) — 5 个叶命令
-- [viat resource](resource.md) — 9 个叶命令
+- [viat resource](resource.md) — 10 个叶命令
 - [viat role](role.md) — 5 个叶命令
 - [viat schedule](schedule.md) — 8 个叶命令
 - [viat script](script.md) — 12 个叶命令
@@ -80,4 +81,4 @@ viat project list --json
 
 ## 核验依据
 
-固定语法：`contracts/1.10.0/cli.json`; `crates/viat-cli/src/main.rs`. 通用客户端/配置：`crates/viat-cli/src/{client,config,pathref}.rs`. 权限定义：`crates/viat-core/src/types/project.rs:5–24`. 行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。
+固定语法：`contracts/1.11.0/cli.json`; `crates/viat-cli/src/main.rs`. 通用客户端/配置：`crates/viat-cli/src/{client,config,pathref}.rs`. 权限定义：`crates/viat-core/src/types/project.rs:5–24`. 行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。

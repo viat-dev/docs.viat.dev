@@ -25,7 +25,7 @@ affect a single project; platform roles govern instance administration.
 | Platform OIDC | `/admin/oidc-providers`, **platform Owner** | Provider registration, encrypted secrets, login policy |
 | Account security | `/auth/mfa`, `/auth/password` (interactive session when applicable) | The current account's password/factors; see [MFA](../auth/mfa.md) |
 | Sessions and PATs | `/auth/sessions`, `/auth/tokens` | Separate refresh sessions and long-lived management tokens |
-| Instances | `GET /admin/instances`, platform Owner/Admin | A **read-only** live-node inventory — no restart/upgrade |
+| Instances & usage | `GET /admin/instances`, `GET /admin/usage`, platform Owner/Admin | **Read-only** live-node inventory, OS/runtime occupancy, database top tables and per-project usage — no restart/upgrade |
 | Pool observations | `/admin/pool/stats`, `/admin/pool/stats/cluster`, platform-admin rights | Runtime observation, **not** persistent configuration |
 
 Real platform roles: `owner`/`admin`/`developer`/`operator`. A project
@@ -127,6 +127,18 @@ curl -sS "$BASE/admin/instances" -H "Authorization: Bearer $PLATFORM_ACCESS_TOKE
   release; clients version separately. The endpoint pushes no images,
   changes no configuration, restarts no workers, and proves no
   TLS/device/provider interoperability.
+- `GET /admin/usage` (also available via `viat admin usage [--json]` and the
+  console's **Instances & Resource Usage** page) aggregates per-node OS and
+  runtime occupancy (CPU%, load average, RSS/host/cgroup v2 memory, available
+  disk, platform DB pool, worker pools, resource connection pools, WebSockets,
+  active async runs, log-tail subscribers), PostgreSQL total database size and
+  top 25 tables (rolling up partitioned child tables such as `line_logs_*`),
+  cluster totals, and a per-project storage/runtime breakdown. Peers that have
+  not pushed a snapshot yet appear with `system: null` (rendered as `—`).
+  Project-scoped PATs are refused (`403`).
+- For single-project occupancy without platform Admin rights, any project
+  member can read `GET /projects/{slug}/usage`, run `viat project usage [--json]`,
+  or inspect the **Resource occupancy** card on the project Overview page.
 
 ## Account secrets and security change steps
 

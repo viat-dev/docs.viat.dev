@@ -107,7 +107,7 @@ permissions and side effects live in the owning reference pages.
 | Capability | Management route family | Owning reference |
 | --- | --- | --- |
 | Project settings/members | `/projects/{slug}`, `/members`, `/members/{email}` | [Settings](../projects/settings.md), [collaboration](../projects/create-and-collaborate.md) |
-| Resource config/Test/schema | `/projects/{slug}/resources`, `/{name}`, `/{name}/test`, `/{name}/schema/refresh` | [20 resource kinds](../assets/resources/index.md) |
+| Resource config/Test/schema/usage | `/projects/{slug}/resources`, `/{name}`, `/{name}/usage`, `/{name}/test`, `/{name}/schema/refresh` | [21 resource kinds](../assets/resources/index.md) |
 | Database migrations | `.../resources/{name}/migrations` | [CLI database operations](../cli/db.md) |
 | Managed files and business audit | `.../resources/{name}/files`, `.../audit`, `.../audit/export` | [Storage](../assets/resources/storage.md), [audit](../operations/audit.md) |
 | Scripts, environments, artifacts | `/projects/{slug}/scripts`, `/{name}/env`, `/build`, `/artifact`, `/binary` | [Script context](../assets/scripts/context.md), [runtime](../assets/scripts/runtime.md), [CLI scripts](../cli/script.md) |
@@ -118,7 +118,7 @@ permissions and side effects live in the owning reference pages.
 | Filesystem, RabbitMQ, outbound WebSocket | `/projects/{slug}/watches`, `/queue-triggers`, `/ws-triggers` | [Watches](../triggers/watches.md), [queues](../triggers/queues.md), [WS subscriptions](../triggers/websocket-subscriptions.md) |
 | Chat accounts/identities/triggers | `/projects/{slug}/im/accounts`, `/identities`, `/bind-links`, `/triggers` | [Personal WeChat](../triggers/weixin.md) and the other provider pages |
 | Authorization model | `/projects/{slug}/authz`, `/types`, `/rules`, `/subject-attrs`, `/lint` | [Authorization](../auth/authorization.md) |
-| Observability | `/projects/{slug}/overview`, `/executions`, `/async-runs`, `/audit` | [Runs](../operations/runs.md), [logs](../operations/logs.md), [audit](../operations/audit.md) |
+| Observability & resource usage | `/projects/{slug}/overview`, `/usage`, `/executions`, `/async-runs`, `/audit`; `/admin/usage` (platform Admin/Owner) | [Runs](../operations/runs.md), [logs](../operations/logs.md), [audit](../operations/audit.md), [instance settings](../instance/settings.md) |
 | Published project OpenAPI | `/projects/{slug}/openapi.json` | Next section |
 
 Short suffixes within a cell are relative to the adjacent route family,

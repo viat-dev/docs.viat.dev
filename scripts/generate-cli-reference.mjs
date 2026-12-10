@@ -7,12 +7,12 @@ import { argumentArity } from './lib/cli.mjs';
 
 // Authoring only: no CLI execution, tests, builds, installs, HTTP or source-tree writes.
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const contract = JSON.parse(await readFile(path.join(root, 'contracts/1.10.0/cli.json'), 'utf8'));
+const contract = JSON.parse(await readFile(path.join(root, 'contracts/1.11.0/cli.json'), 'utf8'));
 const leaves = contract.commands.filter(c => c.leaf);
 const keyOf = c => c.path.slice(1).join(' ');
 const groupOf = c => ['push','pull','export','import'].includes(c.path[1]) ? 'sync' : ['version','call','mcp'].includes(c.path[1]) ? 'utilities' : c.path[1];
 const groups = [...new Set(leaves.map(groupOf))].sort();
-if (leaves.length !== 145 || contract.command_count !== 172) throw new Error('Pinned CLI inventory changed; review source and release before regenerating.');
+if (leaves.length !== 148 || contract.command_count !== 176) throw new Error('Pinned CLI inventory changed; review source and release before regenerating.');
 for (const c of leaves) if (!notes[keyOf(c)]) throw new Error(`Missing behavioral notes: ${keyOf(c)}`);
 for (const key of Object.keys(notes)) if (!leaves.some(c => keyOf(c) === key)) throw new Error(`Unknown CLI note: ${key}`);
 
@@ -29,9 +29,10 @@ notes['project create'].output = pair('stdout: created <slug>; 0 after successfu
 notes['workflow create'].prerequisite = pair('Write demo-workflow.yaml using the synthetic fixture in this page and create demo_echo first. No provider is used by that script.', '按本页合成夹具写 demo-workflow.yaml，并先创建 demo_echo。该脚本不使用提供方。');
 
 const sources = {
+  admin: ['commands/admin.rs','../viat-api/src/handlers/usage.rs','../viat-api/src/system_stats.rs','../viat-db/src/usage.rs'],
   auth: ['commands/auth.rs','commands/auth_token.rs','../viat-api/src/handlers/auth_tokens.rs'],
-  project: ['commands/project.rs','commands/diff.rs','repo/diff.rs','../viat-api/src/handlers/projects.rs'],
-  resource: ['commands/resource.rs','repo/resources.rs','../viat-api/src/handlers/resources.rs'],
+  project: ['commands/project.rs','commands/diff.rs','repo/diff.rs','../viat-api/src/handlers/projects.rs','../viat-api/src/handlers/usage.rs'],
+  resource: ['commands/resource.rs','repo/resources.rs','../viat-api/src/handlers/resources.rs','../viat-api/src/handlers/usage.rs'],
   script: ['commands/script.rs','../viat-api/src/handlers/scripts.rs','../viat-api/src/handlers/rust_artifact.rs'],
   workflow: ['commands/workflow.rs:150–216','../viat-api/src/handlers/workflows.rs'],
   schedule: ['commands/schedule.rs','../viat-api/src/handlers/schedules.rs'],
@@ -139,9 +140,9 @@ function fixture(group,l) {
 }
 function overview(l) {
   const title=l?'CLI 完整参考':'Complete CLI reference';
-  let s=frontmatter(title,l?'Viat 1.10.0 CLI 的 145 个命令、语法、权限、输出、副作用与恢复索引。':'All 145 Viat 1.10.0 CLI commands: grammar, permissions, outputs, effects and recovery.','cli.overview');
+  let s=frontmatter(title,l?'Viat 1.11.0 CLI 的 148 个命令、语法、权限、输出、副作用与恢复索引。':'All 148 Viat 1.11.0 CLI commands: grammar, permissions, outputs, effects and recovery.','cli.overview');
   s+=`# ${title}\n\n`;
-  s+=l?'此参考对应服务端/CLI 1.10.0：固定 Clap 合同共有 172 个节点、145 个叶命令。结构来自 contracts/1.10.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。\n':'This reference targets server/CLI 1.10.0: the pinned Clap contract has 172 nodes and 145 leaf commands. Structure comes from contracts/1.10.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.\n';
+  s+=l?'此参考对应服务端/CLI 1.11.0：固定 Clap 合同共有 176 个节点、148 个叶命令。结构来自 contracts/1.11.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。\n':'This reference targets server/CLI 1.11.0: the pinned Clap contract has 176 nodes and 148 leaf commands. Structure comes from contracts/1.11.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.\n';
   s+='\n'+(l?'## 命令分组':'## Command groups')+'\n\n';
   for(const g of groups) s+=`- [viat ${g==='sync'?'push / pull / export / import':g==='utilities'?'version / call / mcp':g}](${g}.md) — ${leaves.filter(c=>groupOf(c)===g).length} ${l?'个叶命令':'leaf commands'}\n`;
   s+='\n'+(l?'## 安装、版本与本地前提':'## Installation, version and local prerequisites')+'\n\n';
@@ -157,7 +158,7 @@ function overview(l) {
   s+='\n'+(l?'## 不支持或不是本版本命令':'## Unsupported or nonexistent command spellings')+'\n\n';
   s+=l?'没有 project push、tokens create、push --prune、全局 --json、旧 endpoint --permissions。使用 viat push、viat auth token create；只有 import 有 --prune。CLI/MCP 不刻意镜像全部控制台设置或 API，不能从某个 schema 推出存在某个命令。\n':'There is no project push, tokens create, push --prune, global --json or retired endpoint --permissions. Use viat push and viat auth token create; --prune belongs to import only. CLI/MCP intentionally do not mirror all console settings/APIs; a schema does not imply a command exists.\n';
   s+='\n'+(l?'## 核验依据':'## Verification basis')+'\n\n';
-  s+=(l?'固定语法：':'Pinned grammar: ')+code('contracts/1.10.0/cli.json')+'; '+code('crates/viat-cli/src/main.rs')+'. '+(l?'通用客户端/配置：':'Common client/config: ')+code('crates/viat-cli/src/{client,config,pathref}.rs')+'. '+(l?'权限定义：':'Role definitions: ')+code('crates/viat-core/src/types/project.rs:5–24')+'. '+(l?'行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。':'Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.')+'\n';
+  s+=(l?'固定语法：':'Pinned grammar: ')+code('contracts/1.11.0/cli.json')+'; '+code('crates/viat-cli/src/main.rs')+'. '+(l?'通用客户端/配置：':'Common client/config: ')+code('crates/viat-cli/src/{client,config,pathref}.rs')+'. '+(l?'权限定义：':'Role definitions: ')+code('crates/viat-core/src/types/project.rs:5–24')+'. '+(l?'行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。':'Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.')+'\n';
   return s;
 }
 for(const [l,locale] of ['en','zh-cn'].entries()) {

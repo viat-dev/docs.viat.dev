@@ -4,7 +4,7 @@ description: "Viat 1.1.0 resource 的完整语法、逐命令权限、输出、�
 doc_id: cli.resource
 verified_release: '1.1.0'
 channel: stable
-contract_ids: ["cli.resource.create","cli.resource.delete","cli.resource.edit","cli.resource.list","cli.resource.refresh","cli.resource.set-field","cli.resource.set-secret","cli.resource.show","cli.resource.test"]
+contract_ids: ["cli.resource.create","cli.resource.delete","cli.resource.edit","cli.resource.list","cli.resource.refresh","cli.resource.set-field","cli.resource.set-secret","cli.resource.show","cli.resource.test","cli.resource.usage"]
 ---
 
 # CLI：resource
@@ -20,6 +20,7 @@ contract_ids: ["cli.resource.create","cli.resource.delete","cli.resource.edit","
 - [viat resource set-secret](#viat-resource-set-secret)
 - [viat resource show](#viat-resource-show)
 - [viat resource test](#viat-resource-test)
+- [viat resource usage](#viat-resource-usage)
 
 ## 合成夹具与执行边界
 
@@ -299,6 +300,36 @@ viat resource test demo_config
 
 **失败处理、验证与清理。** 未经上游授权勿运行。检查凭据/schema 及警告，不只看退出 0。不承诺提供方回退；不是脚本执行，也不保证通知到达。
 
+## viat resource usage
+
+**前提与权限。** 平台登录、已选择项目，并且是该项目成员（包括 Operator）。 以下合成名称仅用于隔离演示项目；标识符请替换成该项目 list/create 返回的值。
+
+```text
+Usage: viat resource usage [OPTIONS] <NAME>
+```
+
+**命令别名：** 无。
+
+| 参数 ID / 完整拼写 | 类型、消费值数量、action | 必填 / 默认 | 允许值 | 冲突、别名、解析与原始 Clap 帮助 |
+| --- | --- | --- | --- | --- |
+| `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
+| `json`: `--json` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
+| `name`: `<NAME> (#1)` | `String`, 1, `Set` | 是; Clap 无显式默认 | — | — |
+
+Clap 参数组（literal metadata）：`{"arguments":["json","name"],"id":"Usage","multiple":true,"required":false}`
+
+**输入、行为与副作用。** GET /projects/{slug}/resources/{name}/usage?folder=... 解析目标资源的所有引用方：阻塞删除的端点绑定（crud/proxy/proxy_upstream）、脚本（@resource 与传递 # uses:）、工作流（直接调用、wait_callback/wait_input 与子工作流传递）、依赖资源（$secret、storage.metadata.resource 与 library 封装脚本）、触发器与账号（queue_trigger/im_account/ws_trigger/alert_rule）、权限规则与活跃推送设备计数，以及当前节点的活跃连接池。绝不返回任何秘密明文。
+
+**实际输出与退出。** 文本输出总引用数、删除阻塞提示、活跃连接池与分类引用明细（无引用时提示 unused）；--json 输出 ResourceUsageResponse；成功退出 0。 除本节例外外，正常完成为 0，参数/文件/HTTP/运行错误为非零（解析错误通常 2，运行错误通常 1）。
+
+**合成调用示例（只校验语法，不执行）。**
+
+```sh
+viat resource usage demo_config --json
+```
+
+**失败处理、验证与清理。** 404 或 409 歧义时请用 folder/name 限定路径。建议在 resource delete 前先用本命令排查阻塞删除的端点绑定及下游脚本/工作流。只读，无需清理。
+
 ## 核验依据
 
 语法来自固定 Clap 合同与 main.rs；行为/权限核对以下源文件，路径相对产品仓库根。
@@ -306,3 +337,4 @@ viat resource test demo_config
 - `crates/viat-cli/src/commands/resource.rs`
 - `crates/viat-cli/src/repo/resources.rs`
 - `crates/viat-api/src/handlers/resources.rs`
+- `crates/viat-api/src/handlers/usage.rs`

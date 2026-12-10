@@ -23,7 +23,7 @@ contract_ids: []
 | 平台 OIDC | `/admin/oidc-providers`,**平台 Owner** | 提供方注册、加密秘密与登录策略 |
 | 账号安全 | `/auth/mfa`、`/auth/password`(适用时要求交互会话) | 当前账号的密码/因素,见 [MFA](../auth/mfa.md) |
 | 会话与 PAT | `/auth/sessions`、`/auth/tokens` | 独立的刷新会话与长期管理令牌 |
-| 实例 | `GET /admin/instances`,平台 Owner/Admin | **只读**的活动节点清单——不提供重启/升级 |
+| 实例与资源占用 | `GET /admin/instances`、`GET /admin/usage`,平台 Owner/Admin | **只读**的活动节点清单、系统/运行态占用、数据库大表与按项目占用——不提供重启/升级 |
 | 工作池观测 | `/admin/pool/stats`、`/admin/pool/stats/cluster`,平台管理权限 | 运行观察,**不是**持久配置替换 |
 
 真实平台角色为 `owner`/`admin`/`developer`/`operator`。项目 Owner 不自动
@@ -105,6 +105,16 @@ curl -sS "$BASE/admin/instances" -H "Authorization: Bearer $PLATFORM_ACCESS_TOKE
 
 - 把每个预期服务节点的版本与部署稳定版核对;客户端另有版本体系。该接口
   不能推镜像、改配置、重启 worker,也不证明 TLS/设备/提供方互通。
+- `GET /admin/usage`(亦可通过 `viat admin usage [--json]` 与控制台「实例与
+  资源占用」页面查看)汇总各在线节点的系统与运行态指标(CPU%、负载均值、
+  RSS/主机及 cgroup v2 内存、可用磁盘、平台 DB 连接池、Worker 池、资源连接
+  池、WebSocket、活跃异步任务、日志订阅)、PostgreSQL 总库体积与前 25 张大表
+  (将 `line_logs_*` 等分区表汇总到父表)、集群总览以及按项目的存储与运行态
+  占用。尚未上报快照的对等节点以 `system: null` 返回(界面显示 `—`)。项目
+  限定 PAT 会被拒绝(`403`)。
+- 若需在不具备平台 Admin 权限的情况下查看单个项目的占用情况,任意项目成员
+  均可调用 `GET /projects/{slug}/usage`、运行 `viat project usage [--json]`,
+  或在项目「概览」页查看「资源占用」卡片。
 
 ## 账号秘密与安全变更步骤
 

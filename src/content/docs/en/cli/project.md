@@ -4,7 +4,7 @@ description: "Complete Viat 1.1.0 project grammar, per-command permissions, outp
 doc_id: cli.project
 verified_release: '1.1.0'
 channel: stable
-contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select"]
+contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select","cli.project.usage"]
 ---
 
 # CLI: project
@@ -22,6 +22,7 @@ Read the [CLI overview](overview.md) for session/CWD resolution, exit convention
 - [viat project member rm](#viat-project-member-rm)
 - [viat project member set-role](#viat-project-member-set-role)
 - [viat project select](#viat-project-select)
+- [viat project usage](#viat-project-usage)
 
 ## viat project create
 
@@ -357,6 +358,35 @@ viat project select cli-demo
 
 **Failure handling, verification and cleanup.** Unknown/inaccessible slug exits 1 and is not selected. Verify project list; select the previous slug to undo.
 
+## viat project usage
+
+**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+
+```text
+Usage: viat project usage [OPTIONS]
+```
+
+**Command aliases:** none.
+
+| Argument ID / all spellings | Type, value count, action | Required / default | Allowed values | Conflicts, aliases, parsing and original Clap help |
+| --- | --- | --- | --- | --- |
+| `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
+| `json`: `--json` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
+
+Clap argument groups (literal metadata): `{"arguments":["json"],"id":"Usage","multiple":true,"required":false}`
+
+**Inputs, behavior and side effects.** GET /projects/{slug}/usage returns asset counts (scripts, workflows, resources, endpoints, schedules, triggers, members, end users, active API keys), estimated log/payload/line-log/snapshot storage footprint, and live runtime occupancy (cluster workers, WebSocket connections, async runs, and serving-node open resource connection pools) for the selected project. Read-only.
+
+**Actual output and exit.** Text prints Assets, Storage and Runtime sections; --json prints the full ProjectUsageResponse object. Exit 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
+
+**Synthetic invocation (syntax validation only; not executed).**
+
+```sh
+viat project usage --json
+```
+
+**Failure handling, verification and cleanup.** 403 indicates lack of project membership; select a project you belong to first. Storage bytes are on-disk estimates without detoasting. Read-only; no cleanup.
+
 ## Verification basis
 
 Grammar comes from the pinned Clap contract and main.rs; behavior/permissions were checked against these files. Paths are relative to the product repository root.
@@ -365,3 +395,4 @@ Grammar comes from the pinned Clap contract and main.rs; behavior/permissions we
 - `crates/viat-cli/src/commands/diff.rs`
 - `crates/viat-cli/src/repo/diff.rs`
 - `crates/viat-api/src/handlers/projects.rs`
+- `crates/viat-api/src/handlers/usage.rs`

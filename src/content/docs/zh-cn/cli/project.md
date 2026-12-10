@@ -4,7 +4,7 @@ description: "Viat 1.1.0 project 的完整语法、逐命令权限、输出、�
 doc_id: cli.project
 verified_release: '1.1.0'
 channel: stable
-contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select"]
+contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli.project.folderize","cli.project.init","cli.project.list","cli.project.member.add","cli.project.member.ls","cli.project.member.rm","cli.project.member.set-role","cli.project.select","cli.project.usage"]
 ---
 
 # CLI：project
@@ -22,6 +22,7 @@ contract_ids: ["cli.project.create","cli.project.delete","cli.project.diff","cli
 - [viat project member rm](#viat-project-member-rm)
 - [viat project member set-role](#viat-project-member-set-role)
 - [viat project select](#viat-project-select)
+- [viat project usage](#viat-project-usage)
 
 ## viat project create
 
@@ -357,6 +358,35 @@ viat project select cli-demo
 
 **失败处理、验证与清理。** 未知/不可访问 slug 退出 1，不会选中。用 project list 核查；选回原 slug 即可恢复。
 
+## viat project usage
+
+**前提与权限。** 平台登录、已选择项目，并且是该项目成员（包括 Operator）。 以下合成名称仅用于隔离演示项目；标识符请替换成该项目 list/create 返回的值。
+
+```text
+Usage: viat project usage [OPTIONS]
+```
+
+**命令别名：** 无。
+
+| 参数 ID / 完整拼写 | 类型、消费值数量、action | 必填 / 默认 | 允许值 | 冲突、别名、解析与原始 Clap 帮助 |
+| --- | --- | --- | --- | --- |
+| `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
+| `json`: `--json` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | — |
+
+Clap 参数组（literal metadata）：`{"arguments":["json"],"id":"Usage","multiple":true,"required":false}`
+
+**输入、行为与副作用。** GET /projects/{slug}/usage 返回所选项目的资产数量（脚本、工作流、资源、端点、调度、触发器、成员、终端用户、有效 API Key）、日志/载荷/行日志/快照存储估算体积，以及实时运行态占用（跨节点 Worker、WebSocket 连接、异步任务与当前节点活跃资源连接池）。只读。
+
+**实际输出与退出。** 文本按 Assets、Storage 与 Runtime 分段打印；--json 输出完整 ProjectUsageResponse 对象；成功退出 0。 除本节例外外，正常完成为 0，参数/文件/HTTP/运行错误为非零（解析错误通常 2，运行错误通常 1）。
+
+**合成调用示例（只校验语法，不执行）。**
+
+```sh
+viat project usage --json
+```
+
+**失败处理、验证与清理。** 403 表示缺少项目成员身份；先选择你有权限的项目。存储字节数为免 TOAST 解压的估算值。只读，无需清理。
+
 ## 核验依据
 
 语法来自固定 Clap 合同与 main.rs；行为/权限核对以下源文件，路径相对产品仓库根。
@@ -365,3 +395,4 @@ viat project select cli-demo
 - `crates/viat-cli/src/commands/diff.rs`
 - `crates/viat-cli/src/repo/diff.rs`
 - `crates/viat-api/src/handlers/projects.rs`
+- `crates/viat-api/src/handlers/usage.rs`

@@ -1,6 +1,12 @@
 [
   [
     "viat",
+    "admin",
+    "usage",
+    "--json"
+  ],
+  [
+    "viat",
     "apikey",
     "create",
     "demo_keys",
@@ -515,6 +521,12 @@
   ],
   [
     "viat",
+    "project",
+    "usage",
+    "--json"
+  ],
+  [
+    "viat",
     "publish",
     "apply",
     "--yes"
@@ -622,6 +634,13 @@
     "resource",
     "test",
     "demo_config"
+  ],
+  [
+    "viat",
+    "resource",
+    "usage",
+    "demo_config",
+    "--json"
   ],
   [
     "viat",

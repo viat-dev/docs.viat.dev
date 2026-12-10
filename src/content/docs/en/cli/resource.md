@@ -4,7 +4,7 @@ description: "Complete Viat 1.1.0 resource grammar, per-command permissions, out
 doc_id: cli.resource
 verified_release: '1.1.0'
 channel: stable
-contract_ids: ["cli.resource.create","cli.resource.delete","cli.resource.edit","cli.resource.list","cli.resource.refresh","cli.resource.set-field","cli.resource.set-secret","cli.resource.show","cli.resource.test"]
+contract_ids: ["cli.resource.create","cli.resource.delete","cli.resource.edit","cli.resource.list","cli.resource.refresh","cli.resource.set-field","cli.resource.set-secret","cli.resource.show","cli.resource.test","cli.resource.usage"]
 ---
 
 # CLI: resource
@@ -20,6 +20,7 @@ Read the [CLI overview](overview.md) for session/CWD resolution, exit convention
 - [viat resource set-secret](#viat-resource-set-secret)
 - [viat resource show](#viat-resource-show)
 - [viat resource test](#viat-resource-test)
+- [viat resource usage](#viat-resource-usage)
 
 ## Synthetic fixtures and execution boundary
 
@@ -299,6 +300,36 @@ viat resource test demo_config
 
 **Failure handling, verification and cleanup.** Do not run without upstream opt-in. Check credentials/schema and warnings, not just exit 0. No provider rollback is promised; this is not a script run or a notification delivery guarantee.
 
+## viat resource usage
+
+**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+
+```text
+Usage: viat resource usage [OPTIONS] <NAME>
+```
+
+**Command aliases:** none.
+
+| Argument ID / all spellings | Type, value count, action | Required / default | Allowed values | Conflicts, aliases, parsing and original Clap help |
+| --- | --- | --- | --- | --- |
+| `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
+| `json`: `--json` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
+| `name`: `<NAME> (#1)` | `String`, 1, `Set` | yes; no explicit Clap default | — | — |
+
+Clap argument groups (literal metadata): `{"arguments":["json","name"],"id":"Usage","multiple":true,"required":false}`
+
+**Inputs, behavior and side effects.** GET /projects/{slug}/resources/{name}/usage?folder=... resolves every consumer referencing the target resource: ON DELETE RESTRICT endpoint bindings (crud/proxy/proxy_upstream), scripts (@resource and transitive # uses:), workflows (direct, wait_callback/wait_input and transitive sub-workflows), dependent resources ($secret, storage.metadata.resource and library scripts), triggers/accounts (queue_trigger, im_account, ws_trigger, alert_rule), authz rules, active push devices and serving-node live connection pools. Never returns secret values.
+
+**Actual output and exit.** Text lists total reference count, delete-blocker notice, live pools and grouped consumer sections (or unused); --json emits ResourceUsageResponse. Exit 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
+
+**Synthetic invocation (syntax validation only; not executed).**
+
+```sh
+viat resource usage demo_config --json
+```
+
+**Failure handling, verification and cleanup.** 404 or 409 ambiguity: qualify the folder path as folder/name. Use this before resource delete to identify ON DELETE RESTRICT endpoint bindings and downstream scripts/workflows. Read-only; no cleanup.
+
 ## Verification basis
 
 Grammar comes from the pinned Clap contract and main.rs; behavior/permissions were checked against these files. Paths are relative to the product repository root.
@@ -306,3 +337,4 @@ Grammar comes from the pinned Clap contract and main.rs; behavior/permissions we
 - `crates/viat-cli/src/commands/resource.rs`
 - `crates/viat-cli/src/repo/resources.rs`
 - `crates/viat-api/src/handlers/resources.rs`
+- `crates/viat-api/src/handlers/usage.rs`

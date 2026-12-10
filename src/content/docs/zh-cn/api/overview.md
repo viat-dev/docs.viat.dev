@@ -93,7 +93,7 @@ viat call --console --method GET '/projects/hello-lab/scripts/lookup?folder=shar
 | 能力 | 管理路由族 | 所属参考 |
 | --- | --- | --- |
 | 项目设置/成员 | `/projects/{slug}`、`/members`、`/members/{email}` | [设置](../projects/settings.md)、[协作](../projects/create-and-collaborate.md) |
-| 资源配置/Test/schema | `/projects/{slug}/resources`、`/{name}`、`/{name}/test`、`/{name}/schema/refresh` | [20 类资源参考](../assets/resources/index.md) |
+| 资源配置/Test/schema/引用占用 | `/projects/{slug}/resources`、`/{name}`、`/{name}/usage`、`/{name}/test`、`/{name}/schema/refresh` | [21 类资源参考](../assets/resources/index.md) |
 | 数据库迁移 | `.../resources/{name}/migrations` | [CLI 数据库操作](../cli/db.md) |
 | 受管文件与业务审计 | `.../resources/{name}/files`、`.../audit`、`.../audit/export` | [Storage](../assets/resources/storage.md)、[审计](../operations/audit.md) |
 | 脚本、环境、产物 | `/projects/{slug}/scripts`、`/{name}/env`、`/build`、`/artifact`、`/binary` | [脚本上下文](../assets/scripts/context.md)、[运行时](../assets/scripts/runtime.md)、[CLI 脚本](../cli/script.md) |
@@ -104,7 +104,7 @@ viat call --console --method GET '/projects/hello-lab/scripts/lookup?folder=shar
 | 文件系统、RabbitMQ、出站 WebSocket | `/projects/{slug}/watches`、`/queue-triggers`、`/ws-triggers` | [监听](../triggers/watches.md)、[队列](../triggers/queues.md)、[WS 订阅](../triggers/websocket-subscriptions.md) |
 | 聊天账号/身份/触发器 | `/projects/{slug}/im/accounts`、`/identities`、`/bind-links`、`/triggers` | [个人微信](../triggers/weixin.md)及其他提供商页面 |
 | 授权模型 | `/projects/{slug}/authz`、`/types`、`/rules`、`/subject-attrs`、`/lint` | [授权](../auth/authorization.md) |
-| 观测 | `/projects/{slug}/overview`、`/executions`、`/async-runs`、`/audit` | [Runs](../operations/runs.md)、[日志](../operations/logs.md)、[审计](../operations/audit.md) |
+| 观测与资源占用 | `/projects/{slug}/overview`、`/usage`、`/executions`、`/async-runs`、`/audit`；`/admin/usage`（平台 Admin/Owner） | [Runs](../operations/runs.md)、[日志](../operations/logs.md)、[审计](../operations/audit.md)、[实例设置](../instance/settings.md) |
 | 已发布项目 OpenAPI | `/projects/{slug}/openapi.json` | 下节 |
 
 同一单元格内的短后缀相对紧邻的路由族,**不是**全局路由。存在 API 能力

@@ -1,6 +1,6 @@
 ---
 title: "Complete CLI reference"
-description: "All 145 Viat 1.10.0 CLI commands: grammar, permissions, outputs, effects and recovery."
+description: "All 148 Viat 1.11.0 CLI commands: grammar, permissions, outputs, effects and recovery."
 doc_id: cli.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,10 +9,11 @@ contract_ids: []
 
 # Complete CLI reference
 
-This reference targets server/CLI 1.10.0: the pinned Clap contract has 172 nodes and 145 leaf commands. Structure comes from contracts/1.10.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.
+This reference targets server/CLI 1.11.0: the pinned Clap contract has 176 nodes and 148 leaf commands. Structure comes from contracts/1.11.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.
 
 ## Command groups
 
+- [viat admin](admin.md) — 1 leaf commands
 - [viat apikey](apikey.md) — 3 leaf commands
 - [viat audit](audit.md) — 2 leaf commands
 - [viat auth](auth.md) — 6 leaf commands
@@ -24,9 +25,9 @@ This reference targets server/CLI 1.10.0: the pinned Clap contract has 172 nodes
 - [viat license](license.md) — 2 leaf commands
 - [viat logs](logs.md) — 4 leaf commands
 - [viat p-user](p-user.md) — 11 leaf commands
-- [viat project](project.md) — 11 leaf commands
+- [viat project](project.md) — 12 leaf commands
 - [viat publish](publish.md) — 5 leaf commands
-- [viat resource](resource.md) — 9 leaf commands
+- [viat resource](resource.md) — 10 leaf commands
 - [viat role](role.md) — 5 leaf commands
 - [viat schedule](schedule.md) — 8 leaf commands
 - [viat script](script.md) — 12 leaf commands
@@ -80,4 +81,4 @@ There is no project push, tokens create, push --prune, global --json or retired 
 
 ## Verification basis
 
-Pinned grammar: `contracts/1.10.0/cli.json`; `crates/viat-cli/src/main.rs`. Common client/config: `crates/viat-cli/src/{client,config,pathref}.rs`. Role definitions: `crates/viat-core/src/types/project.rs:5–24`. Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.
+Pinned grammar: `contracts/1.11.0/cli.json`; `crates/viat-cli/src/main.rs`. Common client/config: `crates/viat-cli/src/{client,config,pathref}.rs`. Role definitions: `crates/viat-core/src/types/project.rs:5–24`. Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.
