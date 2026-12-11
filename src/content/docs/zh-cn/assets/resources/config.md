@@ -180,6 +180,6 @@ resource.config.empty_data 应把文档放到 plain.data；bad_schema 应移除�
 
 ## 核验依据
 
-固定契约：`contracts/1.9.0/resources.json` → `resource.config`。
+固定契约：`contracts/1.12.0/resources.json` → `resource.config`。
 
 核对实现（产品仓库相对路径）：viat-core/src/types/resource.rs (KindSpec/Plain/Secret); viat-api/src/dto.rs (normalization/validation); viat-api/src/handlers/resources.rs (CRUD/Test); viat-runtime/src/resource_io.rs, resources_json.rs, python.rs, typescript.rs; viat-api/src/runner/broker.rs; viat-cli/src/main.rs and repo/resources.rs; viat-core/src/types/snapshot.rs.

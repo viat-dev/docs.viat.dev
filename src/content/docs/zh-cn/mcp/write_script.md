@@ -29,7 +29,7 @@ contract_ids: [mcp.write_script]
 | `dedicated` | boolean / null | 否（可能条件必填） | 创建 false；更新不变；null 等同省略。 | 专用工作槽开关，仅更新提供的值。 |
 | `dedicated_count` | integer / null | 否（可能条件必填） | 创建 2；更新不变；null 等同省略。 | format: "int64"; 专用槽数 1..32，创建默认 2，更新省略时保留现值；创建时提供此配置需后续 PATCH。 |
 | `folder` | string / null | 否（可能条件必填） | 不向 API 提供，条件规则见下文。；null 等同省略。 | 资源、脚本或工作流文件夹路径，空字符串选根目录，省略或 null 使用名称查找。非空路径最多 255 字节、8 层，各段为 [A-Za-z0-9_-]+，不能有开头、末尾或重复斜杠。 |
-| `language` | string / null | 否（可能条件必填） | 创建必填；更新可选切换语言；null 等同省略。 | 创建脚本时必填；更新时提供不同合法语言可切换草稿语言。 |
+| `language` | string / null | 否（可能条件必填） | 创建必填；更新忽略；null 等同省略。 | 仅创建脚本时必填，更新时忽略。 |
 | `name` | string | 是 | 无默认值，缺失或 null 无效。 | 精确资产名；身份与文件夹规则见本页说明。 |
 | `project` | string / null | 否（可能条件必填） | VIAT_PROJECT / current_project；否则 project_required；null 等同省略。 | 项目 slug；省略或 null 使用 VIAT_PROJECT/current_project，否则 project_required。 |
 
@@ -37,7 +37,7 @@ contract_ids: [mcp.write_script]
 
 先 GET 脚本，仅 404 触发创建；创建时必须有 `language` 与 `content`。更新 PATCH 仅发送提供的 `content`、`language`、`dedicated`、`dedicated_count`；传入不同 `language` 会切换草稿语言并记录到修订历史。folder 用于定位，不能移动脚本。专用槽数须为 1..32。创建后的专用配置通过第二次 PATCH 设置，失败时脚本可能已经创建。
 
-支持的语言字面值为 `python`、`sql`、`typescript`、`shell`、`graphql`、`viat_gql`、`llm`、`rust`、`binary`、`lua`，未知值被 API 拒绝。部署可通过 `VIAT_RUST_AUTHORING` 策略禁用 Rust 编写，通过 `VIAT_LUA_AUTHORING` 策略禁用 Lua 编写；Rust 编译会执行原生代码，不是安全沙箱。binary 正文必须是有效 manifest，不是可执行字节；MCP 无制品上传工具，参阅 [二进制脚本](../assets/scripts/binary.md)。创建名称长度须为 1..64 字节且不能含 `/`，文件夹另传。新脚本默认 `dedicated:false`、`dedicated_count:2`；更新省略时保留现值，不要假定默认只有一个槽。
+支持的语言字面值为 `python`、`sql`、`typescript`、`shell`、`graphql`、`viat_gql`、`llm`、`rust`、`binary`、`lua`，未知值被 API 拒绝。更新时传入不同的 `language` 可切换草稿语言（已发布快照在重新发布前保持冻结，切换到非池化语言时会重置 `dedicated` 为 false）。部署可通过 `VIAT_RUST_AUTHORING` 禁用 Rust 编写、通过 `VIAT_LUA_AUTHORING` 禁用 Lua 编写；Rust 编译会执行原生代码，不是安全沙箱。binary 正文必须是有效 manifest，不是可执行字节；MCP 无制品上传工具，参阅 [二进制脚本](../assets/scripts/binary.md)。创建名称长度须为 1..64 字节且不能含 `/`，文件夹另传。新脚本默认 `dedicated:false`、`dedicated_count:2`；更新省略时保留现值，不要假定默认只有一个槽。
 
 ## 输出与分页
 

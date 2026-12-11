@@ -67,6 +67,7 @@ const meanings = {
   private_key: pair('Asymmetric private material; absent allows supported public-only operations.', '非对称私钥材料，省略时仅可用受支持公钥操作。'),
   previous_key: pair('Rotation slot for AES sealed tokens/HMAC verification only.', '仅 AES 封装 token/HMAC 验证的轮换槽。'),
   backend: pair('Managed file byte backend: local, s3 or ftp; metadata is always project PostgreSQL.', '受管字节后端 local/s3/ftp，元数据始终为项目 PostgreSQL。'),
+  backend_resource: pair('Optional folder-aware reference to an existing s3 or ftp resource in the same project (replaces inline bucket/host and credentials when set).', '可选的按文件夹解析的同项目 s3 或 ftp 资源引用（设置后复用目标资源连接与凭据，无需重复填写内联字段）。'),
   base_path: pair('Optional remote base directory prepended to relative FTP paths; rejects .. and backslashes.', '可选远端 FTP 基础目录，拼接在相对路径前，拒绝 .. 和反斜杠。'),
   root: pair('Server-side absolute local-storage directory under operator allow-listed roots.', '运维允许根目录内的服务端绝对本地存储目录。'),
   prefix: pair('Relative backend key prefix; include trailing / if desired.', '相对后端键前缀，目录式用法应含末尾 /。'),

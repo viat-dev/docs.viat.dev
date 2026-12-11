@@ -27,6 +27,7 @@ contract_ids: [resource.storage]
 | --- | --- | --- | --- | --- | --- |
 | `plain.allowed_types` | array&lt;string&gt; | 否；可能条件必填 | 无显式默认；见规则 | — | 允许的声明 MIME 类型，[] 表示任意，不是内容安全扫描。 |
 | `plain.backend` | StorageBackend | 是 | — | — | 受管字节后端 local/s3/ftp，元数据始终为项目 PostgreSQL。 |
+| `plain.backend_resource` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 可选的按文件夹解析的同项目 s3 或 ftp 资源引用（设置后复用目标资源连接与凭据，无需重复填写内联字段）。 |
 | `plain.base_path` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 可选远端 FTP 基础目录，拼接在相对路径前，拒绝 .. 和反斜杠。 |
 | `plain.bucket` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 现有桶名，不是 URL/路径。 |
 | `plain.endpoint` | string / null | 否；可能条件必填 | 无显式默认；见规则 | — | 配置的服务端点，base/操作 URL 和规范化规则依类型而定。 |
@@ -67,7 +68,7 @@ contract_ids: [resource.storage]
 
 ## 运行规则、默认值与限制
 
-backend 必填 local、s3 或 ftp。local 要绝对 root 在 VIAT_STORAGE_ROOTS 内无父目录穿越，规范化清空 S3/FTP 字段和凭据；s3 要 bucket/region/access_key/secret_key 并清空 root 与 FTP 字段；ftp 要非空 host（无空白/控制字符，启用 VIAT_OUTBOUND_DENY_PRIVATE 时拦截私有 IPv4/IPv6/主机名）、可选 port（非零，none/explicit 默认 21、implicit 默认 990）、可选 tls（none/explicit/implicit，默认 explicit）、可选 base_path（无控制字符、反斜杠或 ..）与可选 username/password（无 CR/LF/NUL，空用户名默认 anonymous），规范化清空本地与 S3 字段/凭据。endpoint 同 s3 规范化，path_style 默认 false，session_token 可选不续期。prefix 默认空，相对且无 .. 或反斜杠，目录式前缀请带末尾 /，因为键直接拼接。metadata.resource 必填按文件夹解析，metadata.table 默认 viat_files，须简单 SQL 标识符。保存真正安装/协调元数据 DDL。
+backend 必填 local、s3 或 ftp。local 要绝对 root 在 VIAT_STORAGE_ROOTS 内无父目录穿越，规范化清空 S3/FTP 字段、backend_resource 和凭据。对于 s3 和 ftp，推荐设置 backend_resource 引用同项目已有的 s3 或 ftp 资源（按文件夹优先解析，保存时校验存在且类型匹配，规范化清空内联连接与凭据字段，并在资源引用统计中记为 storage_backend）；也兼容继续使用内联字段：内联 s3 要 bucket/region/access_key/secret_key 并清空 root 与 FTP 字段；内联 ftp 要非空 host（无空白/控制字符，启用 VIAT_OUTBOUND_DENY_PRIVATE 时拦截私有 IPv4/IPv6/主机名）、可选 port（非零，none/explicit 默认 21、implicit 默认 990）、可选 tls（none/explicit/implicit，默认 explicit）、可选 base_path（无控制字符、反斜杠或 ..）与可选 username/password（无 CR/LF/NUL，空用户名默认 anonymous），规范化清空本地与 S3 字段/凭据。endpoint 同 s3 规范化，path_style 默认 false，session_token 可选不续期。prefix 默认空，相对且无 .. 或反斜杠，目录式前缀请带末尾 /，因为键直接拼接。metadata.resource 必填按文件夹解析，metadata.table 默认 viat_files，须简单 SQL 标识符。保存真正安装/协调元数据 DDL。
 
 max_file_bytes 默认 0 = 部署 VIAT_STORAGE_MAX_FILE_BYTES（默认 100 MiB），资源只能降低。allowed_types [] 接受任意，条目裁剪转小写，检查声明 MIME 而非恶意软件。保存确保 file 授权/元数据审计集成，协调失败回退声明，但外部 DDL/证据仍为真实副作用。在 ftp 后端上，上传与下载通过被动数据连接（优先 EPSV，回退 PASV，且始终连接控制通道对端 IP）直接流式传输，不在内存中整文件缓冲；HTTP Range/206 与 read_range 在服务端支持时使用 FTP REST，不支持时平滑回退。register 仅限 local，presign 仅限 S3（local 和 ftp 请使用 url() / _sign 获取平台签名下载链接）。
 
@@ -207,6 +208,6 @@ resource.storage.root_not_allowed/empty_root 修正挂载允许根，bad_prefix/
 
 ## 核验依据
 
-固定契约：`contracts/1.9.0/resources.json` → `resource.storage`。
+固定契约：`contracts/1.12.0/resources.json` → `resource.storage`。
 
 核对实现（产品仓库相对路径）：viat-core/src/types/resource.rs (KindSpec/Plain/Secret); viat-api/src/dto.rs (normalization/validation); viat-api/src/handlers/resources.rs (CRUD/Test); viat-runtime/src/resource_io.rs, resources_json.rs, python.rs, typescript.rs; viat-api/src/runner/broker.rs; viat-cli/src/main.rs and repo/resources.rs; viat-core/src/types/snapshot.rs.

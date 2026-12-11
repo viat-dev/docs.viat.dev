@@ -66,6 +66,4 @@ PostgreSQL 的 ssl 字段在 1.1.0 SQL/GraphQL 池及 Test 中未应用，不能
 
 ## 管理入口
 
-[平台用户](../../instance/platform-users.md)与[项目协作](../../projects/create-and-collaborate.md)说明登录/角色前置条件。实际 CLI 包括 resource list/show/usage/create --file/edit --file/test/refresh/delete/set-secret/set-field；edit 是完整 PUT，set-secret 从 stdin 读取单字段并 PATCH。仓库 push 对已有资源使用 PATCH；没有必要杜撰 resource apply 或 create --kind 等不存在的命令。
-
-编辑或删除资源前，任意项目成员均可通过 `GET /projects/{slug}/resources/{name}/usage?folder=...`、`viat resource usage <name> [--json]` 或控制台资源抽屉中的「引用占用」标签页查看全部引用方，包括阻塞删除的端点绑定（`crud`/`proxy`/`proxy_upstream` 及 `blocking_delete_count`）、脚本（`@resource` 及传递 `# uses:`）、工作流（直接调用、`wait_callback`/`wait_input` 与子工作流传递）、依赖资源（`$secret`、`storage.metadata.resource` 与 `library` 封装脚本）、触发器与账号（`queue_trigger`/`im_account`/`ws_trigger`/`alert_rule`）、权限规则与活跃推送设备计数，以及当前节点的活跃连接池（`live_pools`）；绝不返回任何秘密明文。
+[平台用户](../../instance/platform-users.md)与[项目协作](../../projects/create-and-collaborate.md)说明登录/角色前置条件。实际 CLI 包括 resource list/show/create --file/edit --file/test/refresh/delete/set-secret/set-field；edit 是完整 PUT，set-secret 从 stdin 读取单字段并 PATCH。仓库 push 对已有资源使用 PATCH；没有必要杜撰 resource apply 或 create --kind 等不存在的命令。
