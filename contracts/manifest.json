@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "edition": "1.12.0",
+  "edition": "1.12.2",
   "default_locale": "zh-cn",
   "locales": [
     "zh-cn",
@@ -10,7 +10,7 @@
   "server": {
     "version": "1.1.0",
     "release_source": "fd340879076a87c2662c454788178eecb05d0036",
-    "inspected_main": "9fced0514752930f8f240947f8ab0efbd9f9d945"
+    "inspected_main": "4eee61ce6ab4dd08683c62b1b68699218c274ef8"
   },
   "client": {
     "version": "0.1.0",
@@ -25,22 +25,22 @@
     }
   ],
   "contract_bundle": {
-    "directory": "contracts/1.12.0",
-    "source_sha": "9fced0514752930f8f240947f8ab0efbd9f9d945",
+    "directory": "contracts/1.12.2",
+    "source_sha": "4eee61ce6ab4dd08683c62b1b68699218c274ef8",
     "source_dirty": false,
     "review_status": "candidate",
     "files": {
       "resources.json": {
-        "sha256": "1e917bb5a143df01f83b9dd669c055b40b28d04c4d00b9e14266975b58fcd6b0"
+        "sha256": "967ffe550d3630e6cb503fc9b3e396acb64ff4b44b657ae3039865768d649398"
       },
       "languages.json": {
-        "sha256": "daf76fe52a9ebd7515007c8fe692052965add4e11b0be21e36a17c085ade4f8a"
+        "sha256": "aec8f739f9ad1facef3f15564ab678152075c950809ea98b13e157c59c5d9b29"
       },
       "cli.json": {
-        "sha256": "19d5b4312e1ec87ed07553d566b8e0d9107b7d6747331d62eaa21924be5681f7"
+        "sha256": "bb68a838aee0f6d3bdbc84836d43bef8f5921a57e6bf6a5a3dd39b287d177a60"
       },
       "mcp-tools.json": {
-        "sha256": "1e10d5635bd2367ee287a3cdd5c87d00b976395d2ae565e4643bee83ef7a136b"
+        "sha256": "d0fef5faf4d9ff5a538d118ce703ada05fd10c7d0f37761d7ba7d7323c593e00"
       }
     }
   },

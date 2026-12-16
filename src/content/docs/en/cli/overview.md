@@ -1,6 +1,6 @@
 ---
 title: "Complete CLI reference"
-description: "All 148 Viat 1.11.0 CLI commands: grammar, permissions, outputs, effects and recovery."
+description: "All 171 Viat 1.12.2 CLI commands: grammar, permissions, outputs, effects and recovery."
 doc_id: cli.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,7 +9,7 @@ contract_ids: []
 
 # Complete CLI reference
 
-This reference targets server/CLI 1.11.0: the pinned Clap contract has 176 nodes and 148 leaf commands. Structure comes from contracts/1.11.0/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.
+This reference targets server/CLI 1.12.2: the pinned Clap contract has 204 nodes and 171 leaf commands. Structure comes from contracts/1.12.2/cli.json; behavior was checked against CLI, repo-sync and API permission implementations, not preview branches or archived plans. CLI and desktop/mobile marketing versions are independent.
 
 ## Command groups
 
@@ -22,6 +22,7 @@ This reference targets server/CLI 1.11.0: the pinned Clap contract has 176 nodes
 - [viat db](db.md) — 4 leaf commands
 - [viat endpoint](endpoint.md) — 12 leaf commands
 - [viat files](files.md) — 4 leaf commands
+- [viat im](im.md) — 23 leaf commands
 - [viat license](license.md) — 2 leaf commands
 - [viat logs](logs.md) — 4 leaf commands
 - [viat p-user](p-user.md) — 11 leaf commands
@@ -81,4 +82,4 @@ There is no project push, tokens create, push --prune, global --json or retired 
 
 ## Verification basis
 
-Pinned grammar: `contracts/1.11.0/cli.json`; `crates/viat-cli/src/main.rs`. Common client/config: `crates/viat-cli/src/{client,config,pathref}.rs`. Role definitions: `crates/viat-core/src/types/project.rs:5–24`. Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.
+Pinned grammar: `contracts/1.12.2/cli.json`; `crates/viat-cli/src/main.rs`. Common client/config: `crates/viat-cli/src/{client,config,pathref}.rs`. Role definitions: `crates/viat-core/src/types/project.rs:5–24`. Group pages list behavioral evidence; source paths are maintenance evidence, not a substitute for the instructions above.

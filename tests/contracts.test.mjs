@@ -20,11 +20,13 @@ test('checked-in contract inputs retain exact digests and canonical inventories'
   const contracts = await readPinnedContracts(ROOT, manifest);
   assert.equal(contracts['resources.json'].count, 21);
   assert.equal(contracts['languages.json'].count, 10);
-  assert.equal(contracts['cli.json'].leaf_count, 148);
+  assert.equal(contracts['cli.json'].leaf_count, 171);
   assert.equal(contracts['mcp-tools.json'].count, 46);
   const paths = contracts['cli.json'].commands.map((c) => c.path.join(' '));
   assert.equal(new Set(paths).size, paths.length);
   assert.ok(paths.includes('viat admin usage'));
+  assert.ok(paths.includes('viat im account bind'));
+  assert.ok(paths.includes('viat im trigger enable'));
   assert.ok(paths.includes('viat project delete'));
   assert.ok(paths.includes('viat project usage'));
   assert.ok(paths.includes('viat resource usage'));
