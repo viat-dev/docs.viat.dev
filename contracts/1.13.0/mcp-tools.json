@@ -21,7 +21,7 @@
       "crates/viat-mcp/src/tools/service.rs",
       "crates/viat-mcp/src/tools/workflows.rs"
     ],
-    "sha": "cba0efd9dfc39a635d68940d4df0f5833dc0dbcb"
+    "sha": "fabeedd88508f1847295bec99252c073babec725"
   },
   "tools": [
     {

@@ -1,6 +1,6 @@
 ---
 title: "CLI 完整参考"
-description: "Viat 1.12.3 CLI 的 171 个命令、语法、权限、输出、副作用与恢复索引。"
+description: "Viat 1.13.0 CLI 的 171 个命令、语法、权限、输出、副作用与恢复索引。"
 doc_id: cli.overview
 verified_release: '1.1.0'
 channel: stable
@@ -9,7 +9,7 @@ contract_ids: []
 
 # CLI 完整参考
 
-此参考对应服务端/CLI 1.12.3：固定 Clap 合同共有 204 个节点、171 个叶命令。结构来自 contracts/1.12.3/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。
+此参考对应服务端/CLI 1.13.0：固定 Clap 合同共有 204 个节点、171 个叶命令。结构来自 contracts/1.13.0/cli.json，行为核对实际 CLI、仓库同步与 API 权限实现，不是从预览分支或历史计划推测。CLI 版本与桌面/移动客户端营销版本独立。
 
 ## 命令分组
 
@@ -82,4 +82,4 @@ viat project list --json
 
 ## 核验依据
 
-固定语法：`contracts/1.12.3/cli.json`; `crates/viat-cli/src/main.rs`. 通用客户端/配置：`crates/viat-cli/src/{client,config,pathref}.rs`. 权限定义：`crates/viat-core/src/types/project.rs:5–24`. 行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。
+固定语法：`contracts/1.13.0/cli.json`; `crates/viat-cli/src/main.rs`. 通用客户端/配置：`crates/viat-cli/src/{client,config,pathref}.rs`. 权限定义：`crates/viat-core/src/types/project.rs:5–24`. 行为来源各组列出；源文件路径是维护证据，不替代本参考步骤。

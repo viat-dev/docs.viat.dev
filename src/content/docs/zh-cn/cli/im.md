@@ -572,6 +572,8 @@ Usage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --ta
 | --- | --- | --- | --- | --- |
 | `account`: `--account` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Pin this trigger to one chat account by name (omit to fan in across accounts) |
 | `account_groups`: `--account-group` | `String`, 1, `Append` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Restrict fan-in to accounts in these population groups; repeatable |
+| `ack_after_ms`: `--ack-after-ms` | `u64`, 1, `Set` | 否；条件必填见行为; `1500` | — | 原始帮助：Delay in milliseconds before showing in-flight feedback (0–60000) |
+| `ack_text`: `--ack-text` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Optional delayed acknowledgement text sent after `--ack-after-ms` |
 | `chat_type`: `--chat-type` | `String`, 1, `Set` | 否；条件必填见行为; `any` | — | 原始帮助：Chat scope: any &#124; direct &#124; group |
 | `enabled`: `--enabled` | `bool`, 1, `Set` | 否；条件必填见行为; `true` | `{"aliases":[],"help":null,"hidden":false,"name":"false"}` / `{"aliases":[],"help":null,"hidden":false,"name":"true"}` | 原始帮助：Whether the trigger starts enabled (e.g. `--enabled=false`) |
 | `help`: `--help` / `-h` | `String`, 0, `Help` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Print help |
@@ -584,13 +586,15 @@ Usage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --ta
 | `keyword`: `--keyword` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Optional keyword prefix/substring filter |
 | `max_concurrent_runs`: `--max-concurrent-runs` | `i32`, 1, `Set` | 否；条件必填见行为; `4` | — | 原始帮助：Maximum concurrent runs allowed for this trigger |
 | `name`: `--name` | `String`, 1, `Set` | 是; Clap 无显式默认 | — | 原始帮助：Trigger name (unique within the project) |
+| `on_error_reply`: `--on-error-reply` | `String`, 1, `Set` | 否；条件必填见行为; Clap 无显式默认 | — | 原始帮助：Optional error fallback reply template (supports `{request_id}` and `{error_kind}`) |
 | `platform`: `--platform` | `String`, 1, `Set` | 是; Clap 无显式默认 | — | 原始帮助：Platform: weixin &#124; feishu &#124; lark &#124; wecom &#124; dingtalk |
 | `require_mention`: `--require-mention` | `bool`, 0, `SetTrue` | 否；条件必填见行为; `false` | — | 原始帮助：Require an @-mention in group chats (Feishu / Lark only) |
 | `target`: `--target` | `String`, 1, `Set` | 是; Clap 无显式默认 | — | 原始帮助：Target to run: `script:<name>` or `workflow:<name>` |
+| `typing`: `--typing` | `bool`, 1, `Set` | 否；条件必填见行为; `true` | `{"aliases":[],"help":null,"hidden":false,"name":"false"}` / `{"aliases":[],"help":null,"hidden":false,"name":"true"}` | 原始帮助：Enable native in-flight feedback (WeChat typing, Feishu reaction, WeCom stream placeholder) |
 
-Clap 参数组（literal metadata）：`{"arguments":["account","account_groups","chat_type","enabled","identity_key","identity_mode","identity_prompt","identity_rule","inputs","json","keyword","max_concurrent_runs","name","platform","require_mention","target"],"id":"Create","multiple":true,"required":false}`
+Clap 参数组（literal metadata）：`{"arguments":["account","account_groups","ack_after_ms","ack_text","chat_type","enabled","identity_key","identity_mode","identity_prompt","identity_rule","inputs","json","keyword","max_concurrent_runs","name","on_error_reply","platform","require_mention","target","typing"],"id":"Create","multiple":true,"required":false}`
 
-**输入、行为与副作用。** POST /projects/{slug}/im/triggers 创建指向 script:&lt;name&gt; 或 workflow:&lt;name&gt; 的聊天触发器（要求项目 editor 角色）。服务端校验平台、聊天类型、目标存在性、require_mention 平台支持、并发上限（1–256）、params 结构与身份模式组合。
+**输入、行为与副作用。** POST /projects/{slug}/im/triggers 创建指向 script:&lt;name&gt; 或 workflow:&lt;name&gt; 的聊天触发器（要求项目 editor 角色）。服务端校验平台、聊天类型、目标存在性、require_mention 平台支持、并发上限（1–256）、params 结构、feedback 配置（--typing、--ack-after-ms、--ack-text、--on-error-reply）与身份模式组合。
 
 **实际输出与退出。** 文本输出 created chat trigger &lt;name&gt; (&lt;platform&gt; -> &lt;target&gt;)；--json 输出 TriggerPublic。 除本节例外外，正常完成为 0，参数/文件/HTTP/运行错误为非零（解析错误通常 2，运行错误通常 1）。
 
@@ -648,7 +652,7 @@ Usage: viat im trigger disable <NAME>
 
 Clap 参数组（literal metadata）：`{"arguments":["name"],"id":"Disable","multiple":true,"required":false}`
 
-**输入、行为与副作用。** 先 GET 完整触发器并将 account_id 还原为账号名，再完整 PUT 回写并翻转 enabled=false（要求项目 editor 角色），完整保留 params、身份规则、inputs、require_mention 与 max_concurrent_runs。
+**输入、行为与副作用。** 先 GET 完整触发器并将 account_id 还原为账号名，再完整 PUT 回写并翻转 enabled=false（要求项目 editor 角色），完整保留 params、feedback、身份规则、inputs、require_mention 与 max_concurrent_runs。
 
 **实际输出与退出。** stdout: disabled chat trigger &lt;name&gt;；成功退出 0。 除本节例外外，正常完成为 0，参数/文件/HTTP/运行错误为非零（解析错误通常 2，运行错误通常 1）。
 
@@ -677,7 +681,7 @@ Usage: viat im trigger enable <NAME>
 
 Clap 参数组（literal metadata）：`{"arguments":["name"],"id":"Enable","multiple":true,"required":false}`
 
-**输入、行为与副作用。** 先 GET 完整触发器并将 account_id 还原为账号名，再完整 PUT 回写并翻转 enabled=true（要求项目 editor 角色），完整保留 params、身份规则、inputs、require_mention 与 max_concurrent_runs。
+**输入、行为与副作用。** 先 GET 完整触发器并将 account_id 还原为账号名，再完整 PUT 回写并翻转 enabled=true（要求项目 editor 角色），完整保留 params、feedback、身份规则、inputs、require_mention 与 max_concurrent_runs。
 
 **实际输出与退出。** stdout: enabled chat trigger &lt;name&gt;；成功退出 0。 除本节例外外，正常完成为 0，参数/文件/HTTP/运行错误为非零（解析错误通常 2，运行错误通常 1）。
 

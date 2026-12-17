@@ -10504,6 +10504,72 @@
           "allow_hyphen_values": false,
           "conflicts": [],
           "default_values": [
+            "1500"
+          ],
+          "env": null,
+          "global": false,
+          "help": "Delay in milliseconds before showing in-flight feedback (0–60000)",
+          "hidden": false,
+          "id": "ack_after_ms",
+          "index": null,
+          "long": "ack-after-ms",
+          "long_help": null,
+          "num_args": {
+            "max": 1,
+            "min": 1
+          },
+          "possible_values": [],
+          "require_equals": false,
+          "required": false,
+          "runtime_default": null,
+          "short": null,
+          "short_aliases": [],
+          "value_delimiter": null,
+          "value_names": [
+            "ACK_AFTER_MS"
+          ],
+          "value_type": "u64",
+          "visible_aliases": [],
+          "visible_short_aliases": []
+        },
+        {
+          "action": "Set",
+          "aliases": [],
+          "allow_hyphen_values": false,
+          "conflicts": [],
+          "default_values": [],
+          "env": null,
+          "global": false,
+          "help": "Optional delayed acknowledgement text sent after `--ack-after-ms`",
+          "hidden": false,
+          "id": "ack_text",
+          "index": null,
+          "long": "ack-text",
+          "long_help": null,
+          "num_args": {
+            "max": 1,
+            "min": 1
+          },
+          "possible_values": [],
+          "require_equals": false,
+          "required": false,
+          "runtime_default": null,
+          "short": null,
+          "short_aliases": [],
+          "value_delimiter": null,
+          "value_names": [
+            "ACK_TEXT"
+          ],
+          "value_type": "String",
+          "visible_aliases": [],
+          "visible_short_aliases": []
+        },
+        {
+          "action": "Set",
+          "aliases": [],
+          "allow_hyphen_values": false,
+          "conflicts": [],
+          "default_values": [
             "any"
           ],
           "env": null,
@@ -10913,6 +10979,38 @@
           "default_values": [],
           "env": null,
           "global": false,
+          "help": "Optional error fallback reply template (supports `{request_id}` and `{error_kind}`)",
+          "hidden": false,
+          "id": "on_error_reply",
+          "index": null,
+          "long": "on-error-reply",
+          "long_help": null,
+          "num_args": {
+            "max": 1,
+            "min": 1
+          },
+          "possible_values": [],
+          "require_equals": false,
+          "required": false,
+          "runtime_default": null,
+          "short": null,
+          "short_aliases": [],
+          "value_delimiter": null,
+          "value_names": [
+            "ON_ERROR_REPLY"
+          ],
+          "value_type": "String",
+          "visible_aliases": [],
+          "visible_short_aliases": []
+        },
+        {
+          "action": "Set",
+          "aliases": [],
+          "allow_hyphen_values": false,
+          "conflicts": [],
+          "default_values": [],
+          "env": null,
+          "global": false,
           "help": "Platform: weixin | feishu | lark | wecom | dingtalk",
           "hidden": false,
           "id": "platform",
@@ -11002,6 +11100,53 @@
           "value_type": "String",
           "visible_aliases": [],
           "visible_short_aliases": []
+        },
+        {
+          "action": "Set",
+          "aliases": [],
+          "allow_hyphen_values": false,
+          "conflicts": [],
+          "default_values": [
+            "true"
+          ],
+          "env": null,
+          "global": false,
+          "help": "Enable native in-flight feedback (WeChat typing, Feishu reaction, WeCom stream placeholder)",
+          "hidden": false,
+          "id": "typing",
+          "index": null,
+          "long": "typing",
+          "long_help": null,
+          "num_args": {
+            "max": 1,
+            "min": 1
+          },
+          "possible_values": [
+            {
+              "aliases": [],
+              "help": null,
+              "hidden": false,
+              "name": "false"
+            },
+            {
+              "aliases": [],
+              "help": null,
+              "hidden": false,
+              "name": "true"
+            }
+          ],
+          "require_equals": false,
+          "required": false,
+          "runtime_default": null,
+          "short": null,
+          "short_aliases": [],
+          "value_delimiter": null,
+          "value_names": [
+            "TYPING"
+          ],
+          "value_type": "bool",
+          "visible_aliases": [],
+          "visible_short_aliases": []
         }
       ],
       "groups": [
@@ -11009,6 +11154,8 @@
           "arguments": [
             "account",
             "account_groups",
+            "ack_after_ms",
+            "ack_text",
             "chat_type",
             "enabled",
             "identity_key",
@@ -11020,20 +11167,22 @@
             "keyword",
             "max_concurrent_runs",
             "name",
+            "on_error_reply",
             "platform",
             "require_mention",
-            "target"
+            "target",
+            "typing"
           ],
           "id": "Create",
           "multiple": true,
           "required": false
         }
       ],
-      "help": "Create a chat trigger\n\nUsage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --target <TARGET>\n\nOptions:\n      --name <NAME>\n          Trigger name (unique within the project)\n      --platform <PLATFORM>\n          Platform: weixin | feishu | lark | wecom | dingtalk\n      --target <TARGET>\n          Target to run: `script:<name>` or `workflow:<name>`\n      --account <ACCOUNT>\n          Pin this trigger to one chat account by name (omit to fan in across accounts)\n      --account-group <ACCOUNT_GROUPS>\n          Restrict fan-in to accounts in these population groups; repeatable\n      --chat-type <CHAT_TYPE>\n          Chat scope: any | direct | group [default: any]\n      --keyword <KEYWORD>\n          Optional keyword prefix/substring filter\n      --require-mention\n          Require an @-mention in group chats (Feishu / Lark only)\n      --inputs <INPUTS>\n          Static JSON object merged into trigger inputs [default: {}]\n      --max-concurrent-runs <MAX_CONCURRENT_RUNS>\n          Maximum concurrent runs allowed for this trigger [default: 4]\n      --identity-mode <IDENTITY_MODE>\n          Sender identity resolution mode: off | optional | required [default: off]\n      --identity-key <IDENTITY_KEY>\n          Dotted envelope path for sender identity key (default `message.sender_id`)\n      --identity-rule <IDENTITY_RULE>\n          Auto-bind rule template containing `{key}`\n      --identity-prompt <IDENTITY_PROMPT>\n          Reply message for unbound senders in `required` mode containing `{url}`\n      --enabled <ENABLED>\n          Whether the trigger starts enabled (e.g. `--enabled=false`) [default: true] [possible values: true, false]\n      --json\n          \n  -h, --help\n          Print help\n",
+      "help": "Create a chat trigger\n\nUsage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --target <TARGET>\n\nOptions:\n      --name <NAME>\n          Trigger name (unique within the project)\n      --platform <PLATFORM>\n          Platform: weixin | feishu | lark | wecom | dingtalk\n      --target <TARGET>\n          Target to run: `script:<name>` or `workflow:<name>`\n      --account <ACCOUNT>\n          Pin this trigger to one chat account by name (omit to fan in across accounts)\n      --account-group <ACCOUNT_GROUPS>\n          Restrict fan-in to accounts in these population groups; repeatable\n      --chat-type <CHAT_TYPE>\n          Chat scope: any | direct | group [default: any]\n      --keyword <KEYWORD>\n          Optional keyword prefix/substring filter\n      --require-mention\n          Require an @-mention in group chats (Feishu / Lark only)\n      --inputs <INPUTS>\n          Static JSON object merged into trigger inputs [default: {}]\n      --max-concurrent-runs <MAX_CONCURRENT_RUNS>\n          Maximum concurrent runs allowed for this trigger [default: 4]\n      --identity-mode <IDENTITY_MODE>\n          Sender identity resolution mode: off | optional | required [default: off]\n      --identity-key <IDENTITY_KEY>\n          Dotted envelope path for sender identity key (default `message.sender_id`)\n      --identity-rule <IDENTITY_RULE>\n          Auto-bind rule template containing `{key}`\n      --identity-prompt <IDENTITY_PROMPT>\n          Reply message for unbound senders in `required` mode containing `{url}`\n      --typing <TYPING>\n          Enable native in-flight feedback (WeChat typing, Feishu reaction, WeCom stream placeholder) [default: true] [possible values: true, false]\n      --ack-after-ms <ACK_AFTER_MS>\n          Delay in milliseconds before showing in-flight feedback (0–60000) [default: 1500]\n      --ack-text <ACK_TEXT>\n          Optional delayed acknowledgement text sent after `--ack-after-ms`\n      --on-error-reply <ON_ERROR_REPLY>\n          Optional error fallback reply template (supports `{request_id}` and `{error_kind}`)\n      --enabled <ENABLED>\n          Whether the trigger starts enabled (e.g. `--enabled=false`) [default: true] [possible values: true, false]\n      --json\n          \n  -h, --help\n          Print help\n",
       "hidden": false,
       "leaf": true,
       "long_about": null,
-      "long_help": "Create a chat trigger\n\nUsage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --target <TARGET>\n\nOptions:\n      --name <NAME>\n          Trigger name (unique within the project)\n\n      --platform <PLATFORM>\n          Platform: weixin | feishu | lark | wecom | dingtalk\n\n      --target <TARGET>\n          Target to run: `script:<name>` or `workflow:<name>`\n\n      --account <ACCOUNT>\n          Pin this trigger to one chat account by name (omit to fan in across accounts)\n\n      --account-group <ACCOUNT_GROUPS>\n          Restrict fan-in to accounts in these population groups; repeatable\n\n      --chat-type <CHAT_TYPE>\n          Chat scope: any | direct | group\n          \n          [default: any]\n\n      --keyword <KEYWORD>\n          Optional keyword prefix/substring filter\n\n      --require-mention\n          Require an @-mention in group chats (Feishu / Lark only)\n\n      --inputs <INPUTS>\n          Static JSON object merged into trigger inputs\n          \n          [default: {}]\n\n      --max-concurrent-runs <MAX_CONCURRENT_RUNS>\n          Maximum concurrent runs allowed for this trigger\n          \n          [default: 4]\n\n      --identity-mode <IDENTITY_MODE>\n          Sender identity resolution mode: off | optional | required\n          \n          [default: off]\n\n      --identity-key <IDENTITY_KEY>\n          Dotted envelope path for sender identity key (default `message.sender_id`)\n\n      --identity-rule <IDENTITY_RULE>\n          Auto-bind rule template containing `{key}`\n\n      --identity-prompt <IDENTITY_PROMPT>\n          Reply message for unbound senders in `required` mode containing `{url}`\n\n      --enabled <ENABLED>\n          Whether the trigger starts enabled (e.g. `--enabled=false`)\n          \n          [default: true]\n          [possible values: true, false]\n\n      --json\n          \n\n  -h, --help\n          Print help\n",
+      "long_help": "Create a chat trigger\n\nUsage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --target <TARGET>\n\nOptions:\n      --name <NAME>\n          Trigger name (unique within the project)\n\n      --platform <PLATFORM>\n          Platform: weixin | feishu | lark | wecom | dingtalk\n\n      --target <TARGET>\n          Target to run: `script:<name>` or `workflow:<name>`\n\n      --account <ACCOUNT>\n          Pin this trigger to one chat account by name (omit to fan in across accounts)\n\n      --account-group <ACCOUNT_GROUPS>\n          Restrict fan-in to accounts in these population groups; repeatable\n\n      --chat-type <CHAT_TYPE>\n          Chat scope: any | direct | group\n          \n          [default: any]\n\n      --keyword <KEYWORD>\n          Optional keyword prefix/substring filter\n\n      --require-mention\n          Require an @-mention in group chats (Feishu / Lark only)\n\n      --inputs <INPUTS>\n          Static JSON object merged into trigger inputs\n          \n          [default: {}]\n\n      --max-concurrent-runs <MAX_CONCURRENT_RUNS>\n          Maximum concurrent runs allowed for this trigger\n          \n          [default: 4]\n\n      --identity-mode <IDENTITY_MODE>\n          Sender identity resolution mode: off | optional | required\n          \n          [default: off]\n\n      --identity-key <IDENTITY_KEY>\n          Dotted envelope path for sender identity key (default `message.sender_id`)\n\n      --identity-rule <IDENTITY_RULE>\n          Auto-bind rule template containing `{key}`\n\n      --identity-prompt <IDENTITY_PROMPT>\n          Reply message for unbound senders in `required` mode containing `{url}`\n\n      --typing <TYPING>\n          Enable native in-flight feedback (WeChat typing, Feishu reaction, WeCom stream placeholder)\n          \n          [default: true]\n          [possible values: true, false]\n\n      --ack-after-ms <ACK_AFTER_MS>\n          Delay in milliseconds before showing in-flight feedback (0–60000)\n          \n          [default: 1500]\n\n      --ack-text <ACK_TEXT>\n          Optional delayed acknowledgement text sent after `--ack-after-ms`\n\n      --on-error-reply <ON_ERROR_REPLY>\n          Optional error fallback reply template (supports `{request_id}` and `{error_kind}`)\n\n      --enabled <ENABLED>\n          Whether the trigger starts enabled (e.g. `--enabled=false`)\n          \n          [default: true]\n          [possible values: true, false]\n\n      --json\n          \n\n  -h, --help\n          Print help\n",
       "path": [
         "viat",
         "im",
@@ -27301,6 +27450,6 @@
       "crates/viat-cli/src/main.rs",
       "crates/viat-core/src/doc_contracts.rs"
     ],
-    "sha": "cba0efd9dfc39a635d68940d4df0f5833dc0dbcb"
+    "sha": "fabeedd88508f1847295bec99252c073babec725"
   }
 }

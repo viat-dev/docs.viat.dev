@@ -572,6 +572,8 @@ Usage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --ta
 | --- | --- | --- | --- | --- |
 | `account`: `--account` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Pin this trigger to one chat account by name (omit to fan in across accounts) |
 | `account_groups`: `--account-group` | `String`, 1, `Append` | no; conditional requirements below; no explicit Clap default | — | help: Restrict fan-in to accounts in these population groups; repeatable |
+| `ack_after_ms`: `--ack-after-ms` | `u64`, 1, `Set` | no; conditional requirements below; `1500` | — | help: Delay in milliseconds before showing in-flight feedback (0–60000) |
+| `ack_text`: `--ack-text` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Optional delayed acknowledgement text sent after `--ack-after-ms` |
 | `chat_type`: `--chat-type` | `String`, 1, `Set` | no; conditional requirements below; `any` | — | help: Chat scope: any &#124; direct &#124; group |
 | `enabled`: `--enabled` | `bool`, 1, `Set` | no; conditional requirements below; `true` | `{"aliases":[],"help":null,"hidden":false,"name":"false"}` / `{"aliases":[],"help":null,"hidden":false,"name":"true"}` | help: Whether the trigger starts enabled (e.g. `--enabled=false`) |
 | `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
@@ -584,13 +586,15 @@ Usage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --ta
 | `keyword`: `--keyword` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Optional keyword prefix/substring filter |
 | `max_concurrent_runs`: `--max-concurrent-runs` | `i32`, 1, `Set` | no; conditional requirements below; `4` | — | help: Maximum concurrent runs allowed for this trigger |
 | `name`: `--name` | `String`, 1, `Set` | yes; no explicit Clap default | — | help: Trigger name (unique within the project) |
+| `on_error_reply`: `--on-error-reply` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Optional error fallback reply template (supports `{request_id}` and `{error_kind}`) |
 | `platform`: `--platform` | `String`, 1, `Set` | yes; no explicit Clap default | — | help: Platform: weixin &#124; feishu &#124; lark &#124; wecom &#124; dingtalk |
 | `require_mention`: `--require-mention` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | help: Require an @-mention in group chats (Feishu / Lark only) |
 | `target`: `--target` | `String`, 1, `Set` | yes; no explicit Clap default | — | help: Target to run: `script:<name>` or `workflow:<name>` |
+| `typing`: `--typing` | `bool`, 1, `Set` | no; conditional requirements below; `true` | `{"aliases":[],"help":null,"hidden":false,"name":"false"}` / `{"aliases":[],"help":null,"hidden":false,"name":"true"}` | help: Enable native in-flight feedback (WeChat typing, Feishu reaction, WeCom stream placeholder) |
 
-Clap argument groups (literal metadata): `{"arguments":["account","account_groups","chat_type","enabled","identity_key","identity_mode","identity_prompt","identity_rule","inputs","json","keyword","max_concurrent_runs","name","platform","require_mention","target"],"id":"Create","multiple":true,"required":false}`
+Clap argument groups (literal metadata): `{"arguments":["account","account_groups","ack_after_ms","ack_text","chat_type","enabled","identity_key","identity_mode","identity_prompt","identity_rule","inputs","json","keyword","max_concurrent_runs","name","on_error_reply","platform","require_mention","target","typing"],"id":"Create","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** POST /projects/{slug}/im/triggers creates a chat trigger targeting script:&lt;name&gt; or workflow:&lt;name&gt; (requires project editor role). Validates platform, chat type, target existence, require_mention platform support, max_concurrent_runs (1–256), params schema and identity-mode combinations server-side.
+**Inputs, behavior and side effects.** POST /projects/{slug}/im/triggers creates a chat trigger targeting script:&lt;name&gt; or workflow:&lt;name&gt; (requires project editor role). Validates platform, chat type, target existence, require_mention platform support, max_concurrent_runs (1–256), params schema, feedback settings (--typing, --ack-after-ms, --ack-text, --on-error-reply) and identity-mode combinations server-side.
 
 **Actual output and exit.** Text prints created chat trigger &lt;name&gt; (&lt;platform&gt; -> &lt;target&gt;); --json emits TriggerPublic. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -648,7 +652,7 @@ Usage: viat im trigger disable <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Disable","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=false (requires project editor role) so params, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
+**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=false (requires project editor role) so params, feedback, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
 
 **Actual output and exit.** stdout: disabled chat trigger &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -677,7 +681,7 @@ Usage: viat im trigger enable <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Enable","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=true (requires project editor role) so params, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
+**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=true (requires project editor role) so params, feedback, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
 
 **Actual output and exit.** stdout: enabled chat trigger &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
