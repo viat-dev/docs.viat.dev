@@ -37,7 +37,7 @@ Read the [CLI overview](overview.md) for session/CWD resolution, exit convention
 
 ## viat im account bind
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im account bind [OPTIONS] <NAME>
@@ -55,7 +55,7 @@ Usage: viat im account bind [OPTIONS] <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["invert","json","name","timeout_secs"],"id":"Bind","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** Starts WeChat QR binding via POST /bind/start, renders a compact UTF-8 QR code in the terminal (plus QR URL fallback), and polls POST /bind/poll every 2s until confirmed, expired or error. Never prints or writes poll_handle or tokens.
+**Inputs, behavior and side effects.** Starts WeChat QR binding via POST /bind/start (requires project editor role), renders a compact UTF-8 QR code in the terminal (plus QR URL fallback), and polls POST /bind/poll every 2s until confirmed, expired or error. Never prints or writes poll_handle or tokens.
 
 **Actual output and exit.** Prints the QR code, QR URL, status transitions on stderr, and final confirmation (or JSON summary with --json). Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -69,7 +69,7 @@ viat im account bind demo_bot --timeout-secs 300
 
 ## viat im account create
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im account create [OPTIONS] --name <NAME> --platform <PLATFORM>
@@ -93,7 +93,7 @@ Usage: viat im account create [OPTIONS] --name <NAME> --platform <PLATFORM>
 
 Clap argument groups (literal metadata): `{"arguments":["app_id","app_secret","app_secret_stdin","enabled","groups","json","meta","name","platform","resource"],"id":"Create","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** POST /projects/{slug}/im/accounts creates a chat account. For weixin, omit static credentials: the CLI sends the pending placeholder and prompts you to run viat im account bind. For feishu/lark/wecom/dingtalk, pass --resource or --app-id plus --app-secret / --app-secret-stdin (or omit --app-secret to enter without echo on a TTY).
+**Inputs, behavior and side effects.** POST /projects/{slug}/im/accounts creates a chat account (requires project editor role). For weixin, omit static credentials: the CLI sends the pending placeholder and prompts you to run viat im account bind. For feishu/lark/wecom/dingtalk, pass --resource or --app-id plus --app-secret / --app-secret-stdin (or omit --app-secret to enter without echo on a TTY).
 
 **Actual output and exit.** Text prints created chat account &lt;name&gt; (&lt;platform&gt;) and next-step hint for weixin; --json emits AccountPublic without secrets. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -107,7 +107,7 @@ viat im account create --name demo_bot --platform weixin --enabled=false
 
 ## viat im account delete
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im account delete <NAME>
@@ -122,7 +122,7 @@ Usage: viat im account delete <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Delete","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** DELETE /projects/{slug}/im/accounts/{name} removes the account. Refused with 400 if any alert rule still targets this account.
+**Inputs, behavior and side effects.** DELETE /projects/{slug}/im/accounts/{name} removes the account (requires project editor role). Refused with 400 if any IM trigger or alert rule still references this account.
 
 **Actual output and exit.** stdout: deleted chat account &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -136,7 +136,7 @@ viat im account delete demo_bot
 
 ## viat im account disable
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im account disable <NAME>
@@ -151,7 +151,7 @@ Usage: viat im account disable <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Disable","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** GETs the current account and PUTs it back with enabled=false, omitting resource and credentials so stored secrets stay untouched.
+**Inputs, behavior and side effects.** GETs the current account and PUTs it back with enabled=false, omitting resource and credentials so stored secrets stay untouched (requires project editor role).
 
 **Actual output and exit.** stdout: disabled chat account &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -165,7 +165,7 @@ viat im account disable demo_bot
 
 ## viat im account enable
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im account enable <NAME>
@@ -180,7 +180,7 @@ Usage: viat im account enable <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Enable","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** GETs the current account and PUTs it back with enabled=true, omitting resource and credentials so stored secrets stay untouched.
+**Inputs, behavior and side effects.** GETs the current account and PUTs it back with enabled=true, omitting resource and credentials so stored secrets stay untouched (requires project editor role).
 
 **Actual output and exit.** stdout: enabled chat account &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -194,7 +194,7 @@ viat im account enable demo_bot
 
 ## viat im account groups
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im account groups [OPTIONS] <NAME>
@@ -211,7 +211,7 @@ Usage: viat im account groups [OPTIONS] <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["groups","json","name"],"id":"Groups","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** PUT /projects/{slug}/im/accounts/{name}/groups replaces population group membership without touching credentials; omitting --group clears groups.
+**Inputs, behavior and side effects.** PUT /projects/{slug}/im/accounts/{name}/groups replaces population group membership without touching credentials (requires project editor role); omitting --group clears groups.
 
 **Actual output and exit.** Text prints updated groups; --json prints {"groups":[...]}. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -359,14 +359,14 @@ Usage: viat im bind-link create [OPTIONS] --platform <PLATFORM>
 | `help`: `--help` / `-h` | `String`, 0, `Help` | no; conditional requirements below; no explicit Clap default | — | help: Print help |
 | `json`: `--json` | `bool`, 0, `SetTrue` | no; conditional requirements below; `false` | — | — |
 | `label`: `--label` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Optional operator label for auditing |
-| `max_uses`: `--max-uses` | `i32`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Maximum successful bindings allowed (default 1) |
+| `max_uses`: `--max-uses` | `i32`, 1, `Set` | no; conditional requirements below; `1` | — | help: Maximum successful bindings allowed (default 1) |
 | `meta`: `--meta` | `String`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Optional JSON object merged into resulting accounts' metadata |
 | `platform`: `--platform` | `String`, 1, `Set` | yes; no explicit Clap default | — | help: Platform (currently `weixin`) |
 | `ttl_hours`: `--ttl-hours` | `i64`, 1, `Set` | no; conditional requirements below; no explicit Clap default | — | help: Lifetime in hours (default 24, clamped by server max) |
 
 Clap argument groups (literal metadata): `{"arguments":["groups","json","label","max_uses","meta","platform","ttl_hours"],"id":"Create","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** POST /projects/{slug}/im/bind-links mints a one-time-displayed self-service binding URL. Requires VIAT_IM_BIND_BASE_URL configured on the server and project editor role.
+**Inputs, behavior and side effects.** POST /projects/{slug}/im/bind-links mints a one-time-displayed self-service binding URL (--max-uses defaults to 1). Requires VIAT_IM_BIND_BASE_URL configured on the server and project editor role.
 
 **Actual output and exit.** Text prints id, one-time url, expires_at and max_uses; --json emits MintResp. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -397,7 +397,7 @@ Clap argument groups (literal metadata): `{"arguments":["json"],"id":"List","mul
 
 **Inputs, behavior and side effects.** GET /projects/{slug}/im/bind-links lists self-service binding links and usage counts without exposing raw link tokens.
 
-**Actual output and exit.** Text table shows id, platform, active/expired/revoked status, uses/max_uses, expiry and label/groups; --json emits BindLinkPublic array. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
+**Actual output and exit.** Text table shows id, platform, active/exhausted/expired/revoked status, uses/max_uses, expiry and label/groups; --json emits BindLinkPublic array. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
 **Synthetic invocation (syntax validation only; not executed).**
 
@@ -560,7 +560,7 @@ viat im identity unbind 00000000-0000-4000-8000-000000000001
 
 ## viat im trigger create
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --target <TARGET>
@@ -590,7 +590,7 @@ Usage: viat im trigger create [OPTIONS] --name <NAME> --platform <PLATFORM> --ta
 
 Clap argument groups (literal metadata): `{"arguments":["account","account_groups","chat_type","enabled","identity_key","identity_mode","identity_prompt","identity_rule","inputs","json","keyword","max_concurrent_runs","name","platform","require_mention","target"],"id":"Create","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** POST /projects/{slug}/im/triggers creates a chat trigger targeting script:&lt;name&gt; or workflow:&lt;name&gt;. Validates platform, chat type, target existence, require_mention platform support and identity-mode combinations server-side.
+**Inputs, behavior and side effects.** POST /projects/{slug}/im/triggers creates a chat trigger targeting script:&lt;name&gt; or workflow:&lt;name&gt; (requires project editor role). Validates platform, chat type, target existence, require_mention platform support, max_concurrent_runs (1–256), params schema and identity-mode combinations server-side.
 
 **Actual output and exit.** Text prints created chat trigger &lt;name&gt; (&lt;platform&gt; -> &lt;target&gt;); --json emits TriggerPublic. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -604,7 +604,7 @@ viat im trigger create --name demo_trigger --platform weixin --target script:dem
 
 ## viat im trigger delete
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im trigger delete <NAME>
@@ -619,7 +619,7 @@ Usage: viat im trigger delete <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Delete","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** DELETE /projects/{slug}/im/triggers/{name} deletes the routing rule; does not delete target scripts, workflows or chat accounts.
+**Inputs, behavior and side effects.** DELETE /projects/{slug}/im/triggers/{name} deletes the routing rule (requires project editor role); does not delete target scripts, workflows or chat accounts.
 
 **Actual output and exit.** stdout: deleted chat trigger &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -633,7 +633,7 @@ viat im trigger delete demo_trigger
 
 ## viat im trigger disable
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im trigger disable <NAME>
@@ -648,7 +648,7 @@ Usage: viat im trigger disable <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Disable","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=false so params, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
+**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=false (requires project editor role) so params, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
 
 **Actual output and exit.** stdout: disabled chat trigger &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
@@ -662,7 +662,7 @@ viat im trigger disable demo_trigger
 
 ## viat im trigger enable
 
-**Prerequisites and permissions.** Platform login, selected project, and membership in that project (including Operator). Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
+**Prerequisites and permissions.** Platform login, selected project, and effective project Owner/Admin/Developer. Operator cannot use this command, including its read-only form. Use the synthetic names below only in your isolated demo project; replace identifiers with values returned by its list/create commands.
 
 ```text
 Usage: viat im trigger enable <NAME>
@@ -677,7 +677,7 @@ Usage: viat im trigger enable <NAME>
 
 Clap argument groups (literal metadata): `{"arguments":["name"],"id":"Enable","multiple":true,"required":false}`
 
-**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=true so params, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
+**Inputs, behavior and side effects.** GETs the complete trigger, resolves any pinned account_id back to its account name, and PUTs every field back with enabled=true (requires project editor role) so params, identity rules, inputs, require_mention and max_concurrent_runs are preserved.
 
 **Actual output and exit.** stdout: enabled chat trigger &lt;name&gt;; 0 on success. Unless this section states otherwise, normal completion is 0; argument/file/HTTP/runtime errors are nonzero (typically 2 for parsing, 1 for runtime errors).
 
